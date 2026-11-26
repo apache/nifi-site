@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>UpdateGauge 2.12.0</h3>
+<h3>UpdateGauge 2.13.0</h3>
 
 
 
@@ -2485,6 +2501,7 @@
     <dt>Description</dt>
     <dd>Record the configured value of the named Gauge for each FlowFile processed.
 Supports instrumentation, debugging, and troubleshooting using Expression Language with FlowFile attributes.
+Dynamic properties are recorded as attributes of the Gauge.
 </dd>
     <dt>Tags</dt>
     <dd>gauge, instrumentation, metrics</dd>
@@ -2586,6 +2603,59 @@ Supports instrumentation, debugging, and troubleshooting using Expression Langua
     </ul>
 </div>
 
+
+<div class="uk-margin uk-flex">
+    <div class="component-section-header uk-width-3-4">Dynamic Properties</div>
+    <div class="uk-width-1-4 uk-text-right">
+        <button uk-icon="icon: expand" uk-tooltip="Expand Properties" id="expand-dynamic-properties" class="uk-button uk-button-link uk-button-small"></button>
+        <button uk-icon="icon: shrink" uk-tooltip="Collapse Properties" id="shrink-dynamic-properties" class="uk-button uk-button-link uk-button-small"></button>
+    </div>
+    <script type="text/javascript">
+        document.addEventListener('uikit:init', () => {
+            var expand = document.getElementById('expand-dynamic-properties');
+            expand.addEventListener('click', () => {
+                var descriptors = document.getElementsByClassName('dynamic-property-content');
+                for (var i = 0; i < descriptors.length; i++) {
+                    var descriptor = descriptors[i];
+                    descriptor.hidden = false;
+                }
+            });
+
+            var shrink = document.getElementById('shrink-dynamic-properties');
+            shrink.addEventListener('click', () => {
+                var descriptors = document.getElementsByClassName('dynamic-property-content');
+                for (var i = 0; i < descriptors.length; i++) {
+                    var descriptor = descriptors[i];
+                    descriptor.hidden = true;
+                }
+            });
+        });
+    </script>
+</div>
+<div>
+    <ul uk-accordion="multiple: true" id="dynamic-properties">
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span>Gauge attribute name</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Specifies an attribute recorded with the Gauge.</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small dynamic-property-content">
+                <dl class="uk-description-list">
+                    <dt>Name</dt>
+                    <dd>Gauge attribute name</dd>
+                    <dt>Description</dt>
+                    <dd>Specifies an attribute recorded with the Gauge.</dd>
+                    <dt>Value</dt>
+                    <dd>Gauge attribute value</dd>
+                    <dt>Expression Language Scope</dt>
+                    <dd>FLOWFILE_ATTRIBUTES</dd>
+                </dl>
+            </div>
+        </li>
+        
+    </ul>
+</div>
 
 
 

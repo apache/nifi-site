@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>ConsumeKafka 2.12.0</h3>
+<h3>ConsumeKafka 2.13.0</h3>
 
 
 
@@ -2499,7 +2515,7 @@
 
 <ul uk-accordion>
     <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for ConsumeKafka 2.12.0</a>
+        <a class="uk-accordion-title" href>Additional Details for ConsumeKafka 2.13.0</a>
         <div class="uk-accordion-content">
             <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
@@ -2660,7 +2676,24 @@
 </span></span><span style="display:flex;"><span>    }
 </span></span><span style="display:flex;"><span>  }
 </span></span><span style="display:flex;"><span>]
-</span></span></code></pre></div>
+</span></span></code></pre></div><h3 id="handling-tombstones">Handling tombstones</h3>
+<p>A Kafka tombstone is a record whose value is null (which is not the same as empty byte array).</p>
+<p>Handling depends on Processing Strategy:</p>
+<ul>
+<li>FLOW_FILE: The tombstone is represented as a FlowFile with <code>kafka.tombstone</code> attribute set to <code>true</code>.</li>
+<li>DEMARCATOR: The tombstone is included in the bundle records as empty byte array.</li>
+<li>RECORD: The tombstone is skipped for every Output Strategy. The processor increments <code>Tombstones Skipped for &lt;topic&gt;</code> counter.</li>
+</ul>
+<h3 id="memory-usage-with-continue-with-merged-schema">Memory Usage with Continue with Merged Schema</h3>
+<p>When the Schema Conflict Resolution property is set to &lsquo;Continue with Merged Schema&rsquo;, the records from an entire poll are grouped by topic and partition and held in memory until they are written to FlowFiles.
+Each concurrent task holds its own poll, and when the consumer falls behind, every poll is full.</p>
+<p>Memory usage can be limited by lowering the following properties of the Kafka Connection Service:</p>
+<ul>
+<li>&lsquo;Max Partition Fetch Size&rsquo; limits how much data the broker returns for each partition in a single fetch.</li>
+<li>&lsquo;Max Poll Records&rsquo; limits how many records a single poll returns.</li>
+</ul>
+<p>Lower values reduce throughput: smaller fetches mean more requests to the broker, and fewer records per poll mean smaller FlowFiles.</p>
+
         </div>
     </li>
 </ul>
@@ -3332,7 +3365,22 @@ For example, if set to &#39;kafka.header.&#39;, a Kafka header named &#39;uuid&#
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.kafka.service.Kafka3ConnectionService/">org.apache.nifi.kafka.service.Kafka3ConnectionService</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -3935,7 +3983,17 @@ For example, if set to &#39;kafka.header.&#39;, a Kafka header named &#39;uuid&#
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.cef.CEFReader/">org.apache.nifi.cef.CEFReader</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4441,6 +4499,11 @@ For example, if set to &#39;kafka.header.&#39;, a Kafka header named &#39;uuid&#
                         
                         
                         <div><a href="/components/org.apache.nifi.services.protobuf.StandardProtobufReader/">org.apache.nifi.services.protobuf.StandardProtobufReader</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4925,7 +4988,17 @@ latency for individual records.
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.cef.CEFReader/">org.apache.nifi.cef.CEFReader</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -5468,6 +5541,11 @@ latency for individual records.
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.syslog.Syslog5424Reader/">org.apache.nifi.syslog.Syslog5424Reader</a></div>
                         
                         
@@ -5628,6 +5706,16 @@ latency for individual records.
                         
                         
                         <div><a href="/components/org.apache.nifi.avro.AvroRecordSetWriter/">org.apache.nifi.avro.AvroRecordSetWriter</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -6175,6 +6263,13 @@ latency for individual records.
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div><a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">org.apache.nifi.services.protobuf.StandardProtobufWriter</a></div>
                         
                         
                         

@@ -8,7 +8,7 @@ info:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
   title: Apache NiFi REST API
-  version: 2.12.0
+  version: 2.13.0
 security:
 - HTTPBearerJWT: []
 - CookieSecureAuthorizationBearer: []
@@ -516,7 +516,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ConnectorEntity"
-        description: The connector configuration details.
+        description: The connector configuration details. The bundle may be specified
+          to change the NAR version.
         required: true
       responses:
         "200":
@@ -1614,6 +1615,107 @@ paths:
       - Read - /process-groups/{uuid} - For each Process Group returned: []
       summary: Lists the Versioned Process Groups that the Connector can be migrated
         from
+      tags:
+      - Connectors
+  /connectors/{id}/process-groups/{processGroupId}:
+    get:
+      description: "Returns the Process Group entity for the specified group within\
+        \ the connector's managed flow. The processGroupId can be obtained from the\
+        \ managedProcessGroupId field of the ConnectorDTO for the root process group,\
+        \ or from child process groups within the flow. Available regardless of whether\
+        \ the Connector is in Troubleshooting mode."
+      operationId: getConnectorProcessGroup
+      parameters:
+      - description: The connector id.
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: The process group id.
+        in: path
+        name: processGroupId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessGroupEntity"
+        "400":
+          description: NiFi was unable to complete the request because it was invalid.
+            The request should not be retried without modification.
+        "401":
+          description: Client could not be authenticated.
+        "403":
+          description: Client is not authorized to make this request.
+        "404":
+          description: The specified resource could not be found.
+        "409":
+          description: The request was valid but NiFi was not in the appropriate state
+            to process it.
+      security:
+      - Read - /connectors/{uuid}: []
+      summary: Gets a process group within a connector
+      tags:
+      - Connectors
+  /connectors/{id}/process-groups/{processGroupId}/download:
+    get:
+      description: Returns a flow definition for the specified Process Group within
+        the Connector's managed flow. Available regardless of whether the Connector
+        is in Troubleshooting mode.
+      operationId: exportConnectorProcessGroup
+      parameters:
+      - description: The connector id.
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: The process group id.
+        in: path
+        name: processGroupId
+        required: true
+        schema:
+          type: string
+      - description: Whether referenced services from outside the target group should
+          be included
+        in: query
+        name: includeReferencedServices
+        schema:
+          type: boolean
+          default: false
+      - description: Whether component state should be included. Requires all processors
+          to be stopped and all controller services to be disabled.
+        in: query
+        name: includeComponentState
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+        "400":
+          description: NiFi was unable to complete the request because it was invalid.
+            The request should not be retried without modification.
+        "401":
+          description: Client could not be authenticated.
+        "403":
+          description: Client is not authorized to make this request.
+        "404":
+          description: The specified resource could not be found.
+        "409":
+          description: The request was valid but NiFi was not in the appropriate state
+            to process it.
+      security:
+      - Read - /connectors/{uuid}: []
+      - Write - /connectors/{uuid} - Only required when includeComponentState is true: []
+      summary: Gets a Process Group within a Connector for download
       tags:
       - Connectors
   /connectors/{id}/process-groups/{processGroupId}/status/history:
@@ -3578,7 +3680,7 @@ paths:
           description: The request was valid but NiFi was not in the appropriate state
             to process it.
       security:
-      - Write - /flow-analysis-rules/{uuid} or  or /operation/flow-analysis-rules/{uuid}: []
+      - Write - /flow-analysis-rules/{uuid} or /operation/flow-analysis-rules/{uuid}: []
       summary: Updates run status of a flow analysis rule
       tags:
       - Controller
@@ -4900,7 +5002,7 @@ paths:
           content:
             application/octet-stream:
               schema:
-                $ref: "#/components/schemas/StreamingOutput"
+                type: object
         "400":
           description: NiFi was unable to complete the request because it was invalid.
             The request should not be retried without modification.
@@ -6180,7 +6282,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/StreamingOutput"
+                type: object
         "400":
           description: NiFi was unable to complete the request because it was invalid.
             The request should not be retried without modification.
@@ -6673,6 +6775,50 @@ paths:
       - Read - /flow: []
       - Write - /{component-type}/{uuid} or /operation/{component-type}/{uuid} - For every service being enabled/disabled: []
       summary: Enable or disable Controller Services in the specified Process Group.
+      tags:
+      - Flow
+  /flow/process-groups/{id}/sources:
+    put:
+      description: "All source components included in the operation must be authorized.\
+        \ If any source is unauthorized, no components are stopped."
+      operationId: stopSources
+      parameters:
+      - description: The process group id.
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleComponentsEntity"
+        description: "The request to stop sources. If the components in the request\
+          \ are not specified, all source components are identified."
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleComponentsEntity"
+        "400":
+          description: NiFi was unable to complete the request because it was invalid.
+            The request should not be retried without modification.
+        "401":
+          description: Client could not be authenticated.
+        "403":
+          description: Client is not authorized to make this request.
+        "404":
+          description: The specified resource could not be found.
+        "409":
+          description: The request was valid but NiFi was not in the appropriate state
+            to process it.
+      security:
+      - Read - /flow: []
+      - Write - /{component-type}/{uuid} or /operation/{component-type}/{uuid} - For every source component being stopped: []
+      summary: Stop source components in the specified Process Group.
       tags:
       - Flow
   /flow/process-groups/{id}/status:
@@ -7879,7 +8025,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/StreamingOutput"
+                type: object
         "206":
           description: Partial Content with range of bytes requested
         "400":
@@ -9744,7 +9890,7 @@ paths:
           description: The request was valid but NiFi was not in the appropriate state
             to process it.
       security:
-      - Write - /parameter-providers/{uuid} or  or /operation/parameter-providers/{uuid}: []
+      - Write - /parameter-providers/{uuid} or /operation/parameter-providers/{uuid}: []
       summary: Fetches and temporarily caches the parameters for a provider
       tags:
       - ParameterProviders
@@ -9905,6 +10051,9 @@ paths:
       security:
       - Read - /parameter-providers/{parameterProviderId}: []
       - Write - /parameter-providers/{parameterProviderId}: []
+      - Write - /parameter-contexts - when applying creates a new Parameter Context: []
+      - Read - for every Parameter Context that is affected by the update: []
+      - Write - for every Parameter Context that is affected by the update: []
       - Read - for every component that is affected by the update: []
       - Write - for every component that is affected by the update: []
       summary: Initiate a request to apply the fetched parameters of a Parameter Provider
@@ -12547,7 +12696,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/StreamingOutput"
+                type: object
         "206":
           description: Partial Content with range of bytes requested
         "400":
@@ -12595,7 +12744,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/StreamingOutput"
+                type: object
         "206":
           description: Partial Content with range of bytes requested
         "400":
@@ -13743,7 +13892,7 @@ paths:
           description: The request was valid but NiFi was not in the appropriate state
             to process it.
       security:
-      - Write - /reporting-tasks/{uuid} or  or /operation/reporting-tasks/{uuid}: []
+      - Write - /reporting-tasks/{uuid} or /operation/reporting-tasks/{uuid}: []
       summary: Updates run status of a reporting task
       tags:
       - ReportingTasks
@@ -15741,6 +15890,7 @@ components:
           - OUTPUT_PORT
           - REMOTE_INPUT_PORT
           - REMOTE_OUTPUT_PORT
+          - STATELESS_GROUP
         revision:
           $ref: "#/components/schemas/RevisionDTO"
         uri:
@@ -17369,9 +17519,20 @@ components:
         detailsUrl:
           type: string
           description: "The URL for this connector's details custom UI, if applicable."
+        expectedBundle:
+          $ref: "#/components/schemas/BundleDTO"
         extensionMissing:
           type: boolean
           description: Whether the extension for this connector is missing.
+        flowEvolutionStatus:
+          type: string
+          description: The local or merged progress of a pending Connector flow evolution.
+          enum:
+          - INACTIVE
+          - EVOLVE_DRAIN_PENDING
+          - EVOLVE_DRAIN_COMPLETE
+          - FAILED
+          readOnly: true
         id:
           type: string
           description: The id of the component.
@@ -17395,6 +17556,10 @@ components:
           enum:
           - RUNNING
           - STOPPED
+        supportsBacklogReporting:
+          type: boolean
+          description: Whether the Connector implements BacklogReportingConnector
+            and can report a backlog.
         type:
           type: string
           description: The fully qualified type of the Connector.
@@ -17681,6 +17846,8 @@ components:
           type: boolean
           description: Acknowledges that this node is disconnected to allow for mutable
             requests to proceed.
+        expectedBundle:
+          $ref: "#/components/schemas/BundleDTO"
         revision:
           $ref: "#/components/schemas/RevisionDTO"
         state:
@@ -20175,7 +20342,7 @@ components:
           description: The attribute name of the metrics bean's attribute.
         attributeValue:
           type: object
-          description: The attribute value of the the metrics bean's attribute
+          description: The attribute value of the metrics bean's attribute
         beanName:
           type: string
           description: The bean name of the metrics bean.
@@ -20404,7 +20571,7 @@ components:
             \ the listen port, if applicable"
         portName:
           type: string
-          description: The name of the the listen port. Useful context for components
+          description: The name of the listen port. Useful context for components
             that provide multiple ports.
         portNumber:
           type: integer
@@ -20601,10 +20768,10 @@ components:
           description: A description of the use case
         keywords:
           type: array
-          description: Keywords that pertain to the use csae
+          description: Keywords that pertain to the use case
           items:
             type: string
-            description: Keywords that pertain to the use csae
+            description: Keywords that pertain to the use case
         notes:
           type: string
           description: Any pertinent notes about the use case
@@ -22137,7 +22304,7 @@ components:
         bytesIn:
           type: integer
           format: int64
-          description: The size of hte FlowFiles that have been accepted in the last
+          description: The size of the FlowFiles that have been accepted in the last
             5 minutes.
         bytesOut:
           type: integer
@@ -22361,6 +22528,15 @@ components:
           type: integer
           format: int32
           description: The number of public output ports in the process group.
+        resolvedExecutionEngine:
+          type: string
+          description: The Execution Engine that will actually run this Process Group
+            after resolving INHERITED. Never INHERITED; a root group configured as
+            INHERITED resolves to STANDARD.
+          enum:
+          - STATELESS
+          - STANDARD
+          readOnly: true
         runningCount:
           type: integer
           format: int32
@@ -22370,6 +22546,21 @@ components:
           format: int32
           description: The number of stale versioned process groups in the process
             group.
+        statelessFlowFileContentInMemoryHeapPercentage:
+          type: string
+          description: "The maximum percentage of the Java heap to use for buffering\
+            \ FlowFile content when the flow is run using the Stateless Engine. The\
+            \ value must be at least 0 and no more than 90. A value of 0 means zero\
+            \ percent. An empty value means this limit is not configured. When both\
+            \ this value and the in-memory content maximum data size are set, the\
+            \ smaller of the two limits is used."
+        statelessFlowFileContentInMemoryMax:
+          type: string
+          description: "The maximum amount of FlowFile content to buffer in memory\
+            \ when the flow is run using the Stateless Engine, as a data size such\
+            \ as \"4 GB\". A value of \"0 B\" means zero bytes. When this value is\
+            \ not set, only the heap percentage limit is used. When both this value\
+            \ and the heap percentage are set, the smaller of the two limits is used."
         statelessFlowTimeout:
           type: string
           description: The maximum amount of time that the flow can be run using the
@@ -22482,6 +22673,16 @@ components:
           type: integer
           format: int32
           description: The number of public output ports in the process group.
+        resolvedExecutionEngine:
+          type: string
+          description: The Execution Engine that will actually run this Process Group
+            after resolving INHERITED. Never INHERITED; a root group configured as
+            INHERITED resolves to STANDARD. Promoted onto the entity so it is available
+            when the user cannot read the Process Group.
+          enum:
+          - STATELESS
+          - STANDARD
+          readOnly: true
         revision:
           $ref: "#/components/schemas/RevisionDTO"
         runningCount:
@@ -22545,6 +22746,15 @@ components:
         parentGroupId:
           type: string
           description: The id of parent process group of this component if applicable.
+        resolvedExecutionEngine:
+          type: string
+          description: The Execution Engine that will actually run this Process Group
+            after resolving INHERITED. Never INHERITED; a root group configured as
+            INHERITED resolves to STANDARD.
+          enum:
+          - STATELESS
+          - STANDARD
+          readOnly: true
         uri:
           type: string
           description: The URI for futures requests to the component.
@@ -22787,7 +22997,7 @@ components:
             $ref: "#/components/schemas/ProcessorStatusSnapshotEntity"
         queued:
           type: string
-          description: The count/size that is queued in the the process group.
+          description: The count/size that is queued in the process group.
         queuedCount:
           type: string
           description: The count that is queued for the process group.
@@ -24033,7 +24243,7 @@ components:
         inputContentClaimFileSizeBytes:
           type: integer
           format: int64
-          description: The file size of the intput content claim in bytes.
+          description: The file size of the input content claim in bytes.
         inputContentClaimIdentifier:
           type: string
           description: The identifier of the input content claim.
@@ -25472,6 +25682,7 @@ components:
           enum:
           - TIMER_DRIVEN
           - CRON_DRIVEN
+          - AUTO
         penalizationPeriodMillis:
           type: integer
           format: int64
@@ -25869,8 +26080,6 @@ components:
         utilization:
           type: string
           description: Utilization of this storage location.
-    StreamingOutput:
-      type: object
     SubmitReplayRequestEntity:
       type: object
       properties:
@@ -27524,6 +27733,23 @@ components:
           - ENABLED
           - DISABLED
           - RUNNING
+        statelessFlowFileContentInMemoryHeapPercentage:
+          type: integer
+          format: int32
+          description: "The maximum percentage of the Java heap to use for buffering\
+            \ FlowFile content when the Process Group is run using the Stateless Engine,\
+            \ from 0 to 90. A value of 0 means zero percent of the heap. When this\
+            \ value is not set, only the data size limit is used. When both this value\
+            \ and the data size maximum are set, the smaller of the two limits is\
+            \ used. The default is 0."
+        statelessFlowFileContentInMemoryMax:
+          type: string
+          description: "The maximum amount of FlowFile content to buffer in memory\
+            \ when the Process Group is run using the Stateless Engine, as a data\
+            \ size such as \"4 GB\". A value of \"0 B\" means zero bytes. When this\
+            \ value is not set, only the heap percentage limit is used. When both\
+            \ this value and the heap percentage are set, the smaller of the two limits\
+            \ is used."
         statelessFlowTimeout:
           type: string
           description: The maximum amount of time that the flow is allows to run using

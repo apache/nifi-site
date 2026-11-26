@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>ListenFTP 2.12.0</h3>
+<h3>ListenFTP 2.13.0</h3>
 
 
 
@@ -2499,7 +2515,7 @@
 
 <ul uk-accordion>
     <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for ListenFTP 2.12.0</a>
+        <a class="uk-accordion-title" href>Additional Details for ListenFTP 2.13.0</a>
         <div class="uk-accordion-content">
             <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
@@ -2526,6 +2542,14 @@ processor&rsquo;s &lsquo;success&rsquo; relationship.</p>
 default). If set to a valid address, the server is only available on that specific address.</li>
 <li><strong>Listening Port:</strong> the port on which the server listens for incoming connections. Root privileges are required on
 Linux to be able to use port numbers below 1024.</li>
+<li><strong>Passive Port Selection:</strong> the strategy for selecting the port used for data connections in passive mode. The default
+value <em>Random</em> uses a port selected by the operating system. The value <em>Configured</em> restricts data connections to the
+ports of the Passive Port Range property.</li>
+<li><strong>Passive Port Range:</strong> the range of ports, in the format <em>start-end</em> (e.g. <em>50000-50099</em>), that the FTP server
+uses for data connections in passive mode when Passive Port Selection is <em>Configured</em>. Setting a narrow range makes it
+possible to open only these ports on firewalls or to publish them from a container (e.g. with Docker). Each concurrent
+passive transfer uses one port of the range, so the range should be large enough for the expected number of
+simultaneous transfers.</li>
 <li><strong>Username and Password:</strong> Either both of them need to be set, or none of them. If set, the FTP server only allows
 users to log in with the username-password pair specified in these properties. If the Username and Password properties
 are left blank, the FTP server allows anonymous connections, meaning that the client can connect to the FTP server by
@@ -2619,6 +2643,101 @@ the &lsquo;HELP&rsquo; command to the server from an FTP client application.</p>
                     <dd>false</dd>
                     <dt>Required</dt>
                     <dd>false</dd>
+                    
+                </dl>
+            </div>
+        </li>
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span class="property-required">Passive Port Range</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">The range of ports, in the format &lt;start&gt;-&lt;end&gt; (e.g. 50000-50099), that the FTP server uses for data connections in passive mode.
+Restricting the range simplifies firewall and container port mapping configurations.
+</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small property-descriptor-content">
+                <dl class="uk-description-list">
+                    <dt>Display Name</dt>
+                    <dd>Passive Port Range</dd>
+                    <dt>Description</dt>
+                    <dd>The range of ports, in the format &lt;start&gt;-&lt;end&gt; (e.g. 50000-50099), that the FTP server uses for data connections in passive mode.
+Restricting the range simplifies firewall and container port mapping configurations.
+</dd>
+                    <dt>API Name</dt>
+                    <dd>Passive Port Range</dd>
+                    
+                    
+                    
+                    <dt>Expression Language Scope</dt>
+                    <dd>Environment variables defined at JVM level and system properties</dd>
+                    <dt>Sensitive</dt>
+                    <dd>false</dd>
+                    <dt>Required</dt>
+                    <dd>true</dd>
+                    
+                    <dt>Dependencies</dt>
+                    <dd>
+                        <ul>
+                            
+                            <li>
+                                <span>Passive Port Selection</span>
+                                <span class="uk-text-light">is set to any
+                                
+                                  of
+                                
+                                </span>
+                                
+                                [CONFIGURED]
+                                
+                            </li>
+                            
+                        </ul>
+                    </dd>
+                    
+                </dl>
+            </div>
+        </li>
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span class="property-required">Passive Port Selection</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Strategy for selecting the port that the FTP server uses for data connections in passive mode.</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small property-descriptor-content">
+                <dl class="uk-description-list">
+                    <dt>Display Name</dt>
+                    <dd>Passive Port Selection</dd>
+                    <dt>Description</dt>
+                    <dd>Strategy for selecting the port that the FTP server uses for data connections in passive mode.</dd>
+                    <dt>API Name</dt>
+                    <dd>Passive Port Selection</dd>
+                    
+                    <dt>Default Value</dt>
+                    <dd>RANDOM</dd>
+                    
+                    
+                    <dt>Allowable Values</dt>
+                    <dd>
+                        <ul>
+                            
+                            <li>
+                                Random
+                                <span uk-icon="info" uk-tooltip="Use a random port selected by the operating system for each passive data connection."></span></li>
+                            
+                            <li>
+                                Configured
+                                <span uk-icon="info" uk-tooltip="Use a port from the configured Passive Port Range for each passive data connection."></span></li>
+                            
+                        </ul>
+                    </dd>
+                    
+                    
+                    <dt>Expression Language Scope</dt>
+                    <dd>Not Supported</dd>
+                    <dt>Sensitive</dt>
+                    <dd>false</dd>
+                    <dt>Required</dt>
+                    <dd>true</dd>
                     
                 </dl>
             </div>
@@ -3073,7 +3192,22 @@ the &lsquo;HELP&rsquo; command to the server from an FTP client application.</p>
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.ssl.PEMEncodedSSLContextProvider/">org.apache.nifi.ssl.PEMEncodedSSLContextProvider</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         

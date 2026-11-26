@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>RedisDistributedMapCacheClientService 2.12.0</h3>
+<h3>RedisDistributedMapCacheClientService 2.13.0</h3>
 
 
 
@@ -2483,7 +2499,7 @@
     <dt>Bundle</dt>
     <dd>org.apache.nifi | nifi-redis-nar</dd>
     <dt>Description</dt>
-    <dd>An implementation of DistributedMapCacheClient that uses Redis as the backing cache. This service relies on the WATCH, MULTI, and EXEC commands in Redis, which are not fully supported when Redis is clustered. As a result, this service can only be used with a Redis Connection Pool that is configured for standalone or sentinel mode. Sentinel mode can be used to provide high-availability configurations.</dd>
+    <dd>An implementation of AtomicDistributedMapCacheClient that uses Redis as the backing cache, including Redis Enterprise Software and Redis Cloud. Atomic operations use single-key Lua scripts and require permission to execute EVAL. Use standalone mode for a Redis Enterprise or Redis Cloud database endpoint, or cluster mode for an endpoint with the Redis Cluster API enabled. Atomicity applies to the Redis endpoint and does not provide coordination across Active-Active regions.</dd>
     <dt>Tags</dt>
     <dd>cache, distributed, map, redis</dd>
     <dt>Input Requirement</dt>
@@ -2493,6 +2509,101 @@
     <dt>Supports Sensitive Dynamic Properties</dt>
     <dd>false</dd>
 </dl>
+
+
+
+
+<ul uk-accordion>
+    <li class="additional-details">
+        <a class="uk-accordion-title" href>Additional Details for RedisDistributedMapCacheClientService 2.13.0</a>
+        <div class="uk-accordion-content">
+            <!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements.  See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License.  You may obtain a copy of the License at
+      http://www.apache.org/licenses/LICENSE-2.0
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<h1 id="redisdistributedmapcacheclientservice">RedisDistributedMapCacheClientService</h1>
+<h2 id="redis-enterprise-software-and-redis-cloud">Redis Enterprise Software and Redis Cloud</h2>
+<p>Configure a <code>RedisConnectionPoolService</code> and select it as the <strong>Redis Connection Pool</strong> for this service.</p>
+<table>
+  <thead>
+      <tr>
+          <th>Connection pool property</th>
+          <th>Value</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Redis Mode</strong></td>
+          <td><code>Standalone</code> for a database endpoint that routes commands through the Redis proxy, including sharded databases. Select <code>Cluster</code> only if the endpoint exposes the Redis Cluster API and its advertised nodes are reachable from NiFi.</td>
+      </tr>
+      <tr>
+          <td><strong>Connection String</strong></td>
+          <td>The database endpoint as <code>hostname:port</code>. Use the database endpoint, not a management console or REST API endpoint. Do not include a <code>redis://</code> or <code>rediss://</code> scheme.</td>
+      </tr>
+      <tr>
+          <td><strong>Database Index</strong></td>
+          <td><code>0</code>. Redis Enterprise Software and Redis Cloud identify databases by endpoint.</td>
+      </tr>
+      <tr>
+          <td><strong>Username</strong></td>
+          <td>The database ACL user, or <code>default</code> when using the default user.</td>
+      </tr>
+      <tr>
+          <td><strong>Password</strong></td>
+          <td>The database user&rsquo;s password, supplied through a sensitive parameter.</td>
+      </tr>
+      <tr>
+          <td><strong>SSL Context Service</strong></td>
+          <td>Configure this when the database endpoint requires TLS. Trust the database CA, and supply a client certificate and private key when mutual TLS is required.</td>
+      </tr>
+  </tbody>
+</table>
+<p><code>Standalone</code> describes the client connection topology. It does not require an unsharded Redis server and does not
+disable the availability or sharding provided by the Redis database endpoint. In <code>Standalone</code> mode, NiFi connects to
+the database proxy, and the proxy routes each command to the shard that owns the key, across nodes when the database
+spans several. See <a href="https://redis.io/docs/latest/operate/rs/databases/configure/proxy-policy/">proxy policies</a> and
+<a href="https://redis.io/docs/latest/operate/rc/databases/configuration/clustering/">Redis Cloud clustering</a>.</p>
+<p><code>Cluster</code> mode uses the <a href="https://redis.io/docs/latest/operate/rs/clusters/optimize/oss-cluster-api/">OSS Cluster API</a>:
+the client discovers the hash slot topology, connects to the node that owns each key, and follows redirects. It can
+reduce forwarding inside the database, but it is optional and is not required to use a sharded or multi-node database.</p>
+<h2 id="atomic-operations-and-permissions">Atomic Operations and Permissions</h2>
+<p>Conditional insert and replace operations act on one key at a time. The get-and-insert and compare-and-set operations
+use <code>EVAL</code> with a single explicitly declared key, keeping the read, conditional write, and TTL update together on the
+server. <code>WATCH</code>, <code>MULTI</code>, and <code>EXEC</code> are not required. Scripts and values are binary safe. Existing keys, values, and
+raw-value revisions retain their format.</p>
+<p>The Redis user needs permission for <code>EVAL</code> and the commands executed by these scripts (<code>GET</code> and <code>SET</code>), as well as
+commands used by the cache operations the flow calls (including <code>EXISTS</code>, <code>DEL</code>, <code>MSET</code>, and <code>EXPIRE</code>). Configure key
+permissions for the serialized cache keys. A server configured to prohibit scripting cannot use this atomic cache
+service.</p>
+<p>TTL is applied when an entry is inserted or successfully replaced. A failed comparison or an insert against an
+existing key leaves the value and its expiration unchanged. A TTL of <code>0 secs</code> creates entries without expiration.</p>
+<h2 id="upgrading-from-earlier-versions">Upgrading from Earlier Versions</h2>
+<p>Earlier versions implemented <code>getAndPutIfAbsent</code> and <code>replace</code> with <code>WATCH</code>, <code>MULTI</code>, and <code>EXEC</code>. Those operations
+now run as Lua scripts. Before upgrading, grant the Redis user permission for <code>EVAL</code>, <code>GET</code>, and <code>SET</code> on the
+serialized cache keys. A user that is allowed <code>WATCH</code>, <code>MULTI</code>, and <code>EXEC</code> but not <code>EVAL</code> fails these operations with
+a <code>NOPERM</code> error, and the cache entry is left unchanged.</p>
+<h2 id="deployment-considerations">Deployment Considerations</h2>
+<p>Single-key atomicity applies at the endpoint executing the operation. Redis Active-Active replication does not provide
+a globally serialized compare-and-set across regions. Flows that require global coordination, such as duplicate
+detection or Wait/Notify, should use one authoritative database rather than independent writable Active-Active
+regions.</p>
+<p>Bulk <code>putAll</code> retains its existing <code>MSET</code> behavior; it does not promise a transaction across multiple hash slots.
+Follow the database&rsquo;s multi-key command restrictions and use a common hash tag when a deployment requires keys in one
+slot.</p>
+
+        </div>
+    </li>
+</ul>
 
 
 
@@ -2951,7 +3062,22 @@
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.redis.service.RedisConnectionPoolService/">org.apache.nifi.redis.service.RedisConnectionPoolService</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         

@@ -620,7 +620,6 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#file-system-content-repository-properties">File System Content Repository Properties</a></li>
 <li><a href="#provenance-repository">Provenance Repository</a></li>
 <li><a href="#write-ahead-provenance-repository-properties">Write Ahead Provenance Repository Properties</a></li>
-<li><a href="#persistent-provenance-repository-properties">Persistent Provenance Repository Properties</a></li>
 <li><a href="#volatile-provenance-repository-properties">Volatile Provenance Repository Properties</a></li>
 <li><a href="#status-history-repository">Status History Repository</a>
 <ul class="sectlevel3">
@@ -756,18 +755,6 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </div>
 </li>
 </ul>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Under sustained and extremely high throughput the CodeCache settings may need to be tuned to avoid sudden performance loss.  See the <a href="#bootstrap_properties">Bootstrap Properties</a> section for more information.
-</td>
-</tr>
-</table>
 </div>
 </div>
 </div>
@@ -2078,7 +2065,7 @@ The value of <code>NIFI</code> enables using the trust store configured in the <
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">/nifi-api/access/oidc/callback/consumer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">/nifi-api/access/oidc/callback</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Process OIDC 1.0 Login Authentication Responses from an Authentication Server.</p></td>
 </tr>
 <tr>
@@ -2210,7 +2197,8 @@ as well as the issuer and expiration from the configured Login Identity Provider
 <div class="paragraph">
 <p>NiFi uses generated Ed25519 Key Pairs to support the <code>EdDSA</code> algorithm for JSON Web Signatures. The system stores Ed25519
 Public Keys using the configured local State Provider and retains the Private Key in memory. This approach supports signature verification
-for the expiration configured in the Login Identity Provider without persisting the private key.</p>
+for the expiration configured in the Login Identity Provider without persisting the private key. NiFi generates RSA Key Pairs instead when the
+configured Security Providers do not support Ed25519.</p>
 </div>
 <div class="paragraph">
 <p>JSON Web Token support includes revocation on logout using JSON Web Token Identifiers. The system denies access for expired tokens based on the
@@ -2234,7 +2222,7 @@ configured local State Provider and runs a scheduled command to delete revoked i
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.security.user.jws.key.rotation.period</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Web Signature Key Rotation Period defines how often the system generates a new RSA Key Pair, expressed as an ISO 8601 duration. The default is one hour: <code>PT1H</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Web Signature Key Rotation Period defines how often the system generates a new Key Pair for JSON Web Signatures, expressed as an ISO 8601 duration. The default is one hour: <code>PT1H</code></p></td>
 </tr>
 </tbody>
 </table>
@@ -2410,6 +2398,28 @@ to avoid HTTP 403 Forbidden errors related to CSRF filtering.</p>
 <p>Value: UUID matching the <code>__Secure-Request-Token</code> cookie header</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>NiFi also evaluates the <code>Sec-Fetch-Site</code> request header that web browsers send as described in the
+<a href="https://www.w3.org/TR/fetch-metadata/">Fetch Metadata Request Headers</a> specification. The header indicates the
+relationship between the site that initiated a request and the application server. NiFi rejects requests with HTTP 403
+Forbidden for methods other than <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>, or <code>TRACE</code> when the <code>Sec-Fetch-Site</code> header meets either of
+the following conditions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Header value is <code>cross-site</code></p>
+</li>
+<li>
+<p>Header contains more than one value</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Requests with a <code>Sec-Fetch-Site</code> header value of <code>same-origin</code>, <code>same-site</code>, or <code>none</code> continue to standard CSRF
+filtering. Requests without the <code>Sec-Fetch-Site</code> header are not affected. Cluster nodes do not add the header to
+requests that nodes initiate, and replicated requests include the header value from the original request.</p>
 </div>
 </div>
 </div>
@@ -3410,15 +3420,6 @@ member: cn=User 2,ou=users,o=nifi
 <td class="tableblock halign-center valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-right valign-top"><p class="tableblock"><strong>access restricted components</strong></p></td>
-<td class="tableblock halign-center valign-top"></td>
-<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>*</strong></p></td>
-<td class="tableblock halign-center valign-top"></td>
-<td class="tableblock halign-center valign-top"></td>
-<td class="tableblock halign-center valign-top"></td>
-<td class="tableblock halign-center valign-top"></td>
-</tr>
-<tr>
 <td class="tableblock halign-right valign-top"><p class="tableblock"><strong>access all policies - view</strong></p></td>
 <td class="tableblock halign-center valign-top"><p class="tableblock"><strong>*</strong></p></td>
 <td class="tableblock halign-center valign-top"></td>
@@ -3785,15 +3786,6 @@ Instructions requiring interaction with the UI assume the application is being a
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>/provenance</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">access restricted components</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Allows users to create/modify restricted components assuming other permissions are sufficient. The restricted
-components may indicate which specific permissions are required. Permissions can be granted for specific
-restrictions or be granted regardless of restrictions. If permission is granted regardless of restrictions,
-the user can create/modify all restricted components.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">N/A</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/restricted-components</code></p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">access all policies</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Allows users to view/modify the policies for all components</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Policies</p></td>
@@ -3922,7 +3914,7 @@ You can apply access policies to all component types except connections.  Connec
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-In order to access List Queue or Delete Queue for a connection, a user requires permission to the "view the data" and "modify the data" policies on the component. In a clustered environment, all nodes must be be added to these policies as well, as a user request could be replicated through any node in the cluster.
+In order to access List Queue or Delete Queue for a connection, a user requires permission to the "view the data" and "modify the data" policies on the component. In a clustered environment, all nodes must be added to these policies as well, as a user request could be replicated through any node in the cluster.
 </td>
 </tr>
 </table>
@@ -5803,7 +5795,7 @@ connections instead of the default NIO implementations. This is configured autom
 <div class="sect2">
 <h3 id="embedded-zookeeper-with-tls"><a class="anchor" href="#embedded-zookeeper-with-tls"></a>Embedded ZooKeeper with TLS</h3>
 <div class="paragraph">
-<p>A NiFi cluster can be deployed using a ZooKeeper instance(s) embedded in NiFi itself which all nodes can communicate with. As of NiFi 1.13.0, communication between nodes and this embedded ZooKeeper can now be secured with TLS. Versions of NiFi prior to 1.13 did not use secure client access with embedded ZooKeeper(s). The configuration for the client side of the connection will operate in the same way as an external ZooKeeper. That is, it will use the <code>nifi.security.*</code> properties from the nifi.properties file by default, unless you specifiy explicit ZooKeeper keystore/truststore properties with <code>nifi.zookeeper.security.*</code> as described above.</p>
+<p>A NiFi cluster can be deployed using a ZooKeeper instance(s) embedded in NiFi itself which all nodes can communicate with. As of NiFi 1.13.0, communication between nodes and this embedded ZooKeeper can now be secured with TLS. Versions of NiFi prior to 1.13 did not use secure client access with embedded ZooKeeper(s). The configuration for the client side of the connection will operate in the same way as an external ZooKeeper. That is, it will use the <code>nifi.security.*</code> properties from the nifi.properties file by default, unless you specify explicit ZooKeeper keystore/truststore properties with <code>nifi.zookeeper.security.*</code> as described above.</p>
 </div>
 <div class="paragraph">
 <p>The server configuration will operate in the same way as an insecure embedded server, but with the <code>secureClientPort</code> set (typically port <code>2281</code>).</p>
@@ -6227,7 +6219,7 @@ This cleanup mechanism takes into account only automatically created archived <e
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.flowcontroller.graceful.shutdown.period</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates the shutdown period. The default value is <code>10 secs</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates the maximum amount of time to wait for components to stop during graceful shutdown and before forced processor termination during node offload. Configuring a large value can delay forced termination and extend the time a node remains in the <code>Offloading</code> state when processors do not stop promptly. The default value is <code>10 secs</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.flowcontroller.registry.sync.interval</code></p></td>
@@ -6244,6 +6236,10 @@ This cleanup mechanism takes into account only automatically created archived <e
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.bored.yield.duration</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">When a component has no work to do (i.e., is "bored"), this is the amount of time it will wait before checking to see if it has new data to work on. This way, it does not use up CPU resources by checking for new work too often. When setting this property, be aware that it could add extra latency for components that do not constantly have work to do, as once they go into this "bored" state, they will wait this amount of time before checking for more work. The default value is <code>10 ms</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.scheduling.strategy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Selects the scheduling engine for Timer-Driven and Cron-Driven components. <code>AUTO</code> (the default) uses virtual threads on Java 25 or newer and standard scheduling on older Java versions. <code>VIRTUAL</code> always uses virtual threads. On Java 21, blocking inside synchronized component code can also block the underlying platform thread and reduce throughput. <code>STANDARD</code> uses a fixed platform thread pool sized according to the Maximum Timer Driven Thread Count configured in Controller Settings.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.queue.backpressure.count</code></p></td>
@@ -6767,89 +6763,6 @@ will be destroyed as well.</p>
 	all great things, though, it comes with a cost. Warming the cache does take some CPU resources, but more importantly it will evict other data from the Operating System disk cache and
 	will result in reading (potentially a great deal of) data from the disk. This can result in lower NiFi performance. However, if NiFi is running in an environment where CPU and disk
 	are not fully utilized, this feature can result in far faster Provenance queries. The default value for this property is blank (i.e. disabled).</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="persistent-provenance-repository-properties"><a class="anchor" href="#persistent-provenance-repository-properties"></a>Persistent Provenance Repository Properties</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Property</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Description</strong></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.directory.default</code>*</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The location of the Provenance Repository. The default value is <code>./provenance_repository</code>.<br>
-+
-<strong>NOTE</strong>: Multiple provenance repositories can be specified by using the <code>nifi.provenance.repository.directory.</code> prefix with unique suffixes and separate paths as values.<br>
-+
-For example, to provide two additional locations to act as part of the provenance repository, a user could also specify additional properties with keys of:<br>
-+
-<code>nifi.provenance.repository.directory.provenance1=/repos/provenance1</code><br>
-<code>nifi.provenance.repository.directory.provenance2=/repos/provenance2</code><br>
-+
-Providing three total locations, including <code>nifi.provenance.repository.directory.default</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.max.storage.time</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum amount of time to keep data provenance information. The default value is <code>30 days</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.max.storage.size</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum amount of data provenance information to store at a time. The default value is <code>10 GB</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.rollover.time</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of time to wait before rolling over the latest data provenance information so that it is available in the User Interface. The default value is <code>10 mins</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.rollover.size</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of information to roll over at a time. The default value is <code>100 MB</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.query.threads</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The number of threads to use for Provenance Repository queries. The default value is <code>2</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.index.threads</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The number of threads to use for indexing Provenance events so that they are searchable. The default value is <code>2</code>.
-For flows that operate on a very high number of FlowFiles, the indexing of Provenance events could become a bottleneck. If this is the case, a bulletin will appear, indicating that
-"The rate of the dataflow is exceeding the provenance recording rate. Slowing down flow to accommodate." If this happens, increasing the value of this property
-may increase the rate at which the Provenance Repository is able to process these records, resulting in better overall throughput.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.compress.on.rollover</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates whether to compress the provenance information when rolling it over. The default value is <code>true</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.always.sync</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If set to <code>true</code>, any change to the repository will be synchronized to the disk, meaning that NiFi will ask the operating system not to cache the information. This is very expensive and can significantly reduce NiFi performance. However, if it is <code>false</code>, there could be the potential for data loss if either there is a sudden power loss or the operating system crashes. The default value is <code>false</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.journal.count</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The number of journal files that should be used to serialize Provenance Event data. Increasing this value will allow more tasks to simultaneously update the repository but will result in more expensive merging of the journal files later. This value should ideally be equal to the number of threads that are expected to update the repository simultaneously, but 16 tends to work well in must environments. The default value is <code>16</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.indexed.fields</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">This is a comma-separated list of the fields that should be indexed and made searchable. Fields that are not indexed will not be searchable. Valid fields are: <code>EventType</code>, <code>FlowFileUUID</code>, <code>Filename</code>, <code>TransitURI</code>, <code>ProcessorID</code>, <code>AlternateIdentifierURI</code>, <code>Relationship</code>, <code>Details</code>. The default value is: <code>EventType, FlowFileUUID, Filename, ProcessorID</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.indexed.attributes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">This is a comma-separated list of FlowFile Attributes that should be indexed and made searchable. It is blank by default. But some good examples to consider are <code>filename</code>, <code>uuid</code>, and <code>mime.type</code> as well as any custom attritubes you might use which are valuable for your use case.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.index.shard.size</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Large values for the shard size will result in more Java heap usage when searching the Provenance Repository but should provide better performance. The default value is <code>500 MB</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.provenance.repository.max.attribute.length</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates the maximum length that a FlowFile attribute can be when retrieving a Provenance Event from the repository. If the length of any attribute exceeds this value, it will be truncated when the event is retrieved. The default value is <code>65536</code>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -7875,7 +7788,7 @@ that is specified.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.zookeeper.client.secure</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to acccess ZooKeeper using client TLS. The default value is <code>false</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to access ZooKeeper using client TLS. The default value is <code>false</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>nifi.zookeeper.security.keystore</code></p></td>
@@ -8302,8 +8215,10 @@ After migration, configure the Connector with any missing secret values before s
 <div class="sect2">
 <h3 id="cleanup-after-a-successful-migration"><a class="anchor" href="#cleanup-after-a-successful-migration"></a>Cleanup after a successful migration</h3>
 <div class="paragraph">
-<p>After a successful local migration, NiFi disables the source Process Group and renames it with the `(Migrated) ` prefix.
-This makes it clear that the source flow has already been used as the basis for a Connector migration.</p>
+<p>After a successful local migration, NiFi disables the source Process Group and renames it with the `(Decommissioned) ` prefix.
+This makes it clear that the source flow has already been used as the basis for a Connector migration.
+Process Groups finalized by earlier NiFi versions can retain the legacy `(Migrated) ` prefix.
+NiFi recognizes both prefixes as indicating a finalized migration and does not rename an already-prefixed Process Group.</p>
 </div>
 <div class="paragraph">
 <p>Uploaded payloads and migration request state are kept only in memory for the lifetime of the request.
@@ -8353,7 +8268,7 @@ Reconnect the disconnected nodes and re-submit the request.</p>
 <h2 id="upgrading_nifi"><a class="anchor" href="#upgrading_nifi"></a>Upgrading NiFi</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The instructions below are general steps to follow when upgrading from a 1.x.0 release to another.</p>
+<p>The instructions below are general steps to follow when upgrading from a 2.x release to another.</p>
 </div>
 <div class="paragraph">
 <p>Prior to upgrade you should review the <a href="https://cwiki.apache.org/confluence/display/NIFI/Release+Notes" target="_blank" rel="noopener">Release Notes</a> carefully to ensure that you understand the changes made in the new version and the impact they may have on your existing dataflows and/or environment. Additionally, check the <a href="https://cwiki.apache.org/confluence/display/NIFI/Migration+Guidance" target="_blank" rel="noopener">Migration Guidance</a> page for items that you should be aware of when moving between specific NiFi versions.</p>
@@ -8746,7 +8661,7 @@ Paths set using these options are relative to the NiFi Home Directory. For examp
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>nifi.nar.library.directory.&lt;custom&gt;</code> allows the admin to provide multiple arbritary paths for NiFi to locate custom processors. A unique property identifier must append the property for each unique path. For example:</p>
+<p>The <code>nifi.nar.library.directory.&lt;custom&gt;</code> allows the admin to provide multiple arbitrary paths for NiFi to locate custom processors. A unique property identifier must append the property for each unique path. For example:</p>
 </div>
 <div class="literalblock">
 <div class="content">
