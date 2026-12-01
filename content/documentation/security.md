@@ -105,6 +105,27 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-107164"
+title="Missing Authorization when Attaching a Parameter Provider during Flow Replacement"
+published="2026-12-01"
+severity="Low"
+products="Apache NiFi"
+affectedVersions="1.18.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16418"
+pullRequest="11803"
+reporter="ZeroVuln Labs" >}}
+
+Apache NiFi 1.18.0 through 2.12.0 allow a Process Group flow replacement to attach a Parameter Provider to an existing Parameter Context. The direct Parameter Context API requires write permission for
+this change, but the flow replacement path requires write permission only when a parameter is added or the inherited Parameter Context list changes. An authenticated user with write permission on a
+Process Group, but only read permission on a shared Parameter Context, could attach a Parameter Provider and mark the association as synchronized. The change does not fetch or apply parameter values.
+A subsequent authorized parameter application is required before components bound to the context are affected. Apache NiFi installations that do not implement different levels of authorization for
+reading and modifying Parameter Contexts are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which requires write permission on an existing Parameter
+Context when the proposed flow would attach a Parameter Provider.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-107163"
 title="Incorrect Handling of Proxied Entity Identity during Cluster Request Replication"
 published="2026-12-01"
