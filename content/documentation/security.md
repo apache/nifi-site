@@ -105,6 +105,25 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-111725"
+title="Information Disclosure of Process Environment through Jolt Transform JSON Advanced UI"
+published="2026-12-01"
+severity="Medium"
+products="Apache NiFi"
+affectedVersions="1.10.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16466"
+pullRequest="11812"
+reporter="Adam Korczynski" >}}
+
+Apache NiFi 1.10.0 through 2.12.0 include an advanced user interface for the JoltTransformJSON Processor that evaluates a caller-supplied specification, with optional Expression Language, and returns
+the transformed result. Names not present in the attributes supplied with the request are resolved from the process environment and JVM system properties. The interface requires an authenticated user
+and does not require a component access policy, so an authenticated user with no granted policies can retrieve those values. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which limits
+specification preview evaluation to the attributes supplied with the request.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-107165"
 title="Missing Authorization when Creating Parameter Contexts during Parameter Provider Application"
 published="2026-12-01"
