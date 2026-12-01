@@ -105,6 +105,26 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-97733"
+title="Missing Authorization for Controller Service Referencing Component Updates"
+published="2026-12-01"
+severity="Medium"
+products="Apache NiFi"
+affectedVersions="1.0.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16366"
+pullRequest="11694"
+reporter="Mike Read from JP Morgan and Narasimha Tiruveedula" >}}
+
+Apache NiFi 1.0.0 through 2.12.0 provide a Controller Service references REST API method that authorizes component state changes using referencing component revisions supplied in the request. An
+authenticated user can submit an empty or incomplete set of revisions, bypassing authorization checks while the framework resolves and updates the complete transitive set of referencing components,
+allowing the user to enable or disable referencing Controller Services and start or stop referencing Processors, Reporting Tasks, and Flow Analysis Rules without authorization for those components.
+Apache NiFi installations where every authenticated user is trusted to operate all flow components are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation,
+which validates matching Controller Service identifiers and authorizes the complete server-resolved set of referencing components before applying state changes.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-87976"
 title="Improper Limitation of Pathname in Persisted Extension Bundles"
 published="2026-09-16"
