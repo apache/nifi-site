@@ -105,6 +105,26 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-116636"
+title="Missing Cross-Site Request Forgery Protection for Client Certificate Authentication"
+published="2026-12-01"
+severity="Medium"
+products="Apache NiFi"
+affectedVersions="1.14.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16510"
+pullRequest="11855"
+reporter="Adam Korczynski" >}}
+
+Apache NiFi 1.14.0 through 2.12.0 apply Cross-Site Request Forgery protection to REST API requests only when the request carries the Authorization Bearer cookie, conditioning Request Token enforcement
+on the presence of that cookie. Installations that authenticate users with X.509 client certificates do not use that cookie, so state-changing requests authenticated by a client certificate are
+processed without Cross-Site Request Forgery evaluation. A page on an unrelated origin can cause a browser that holds a selected client certificate to submit authenticated state-changing requests,
+within the scope of the certificate user's authorizations and without reading the response. Installations that authenticate interactive users with other strategies are not subject to this
+vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which evaluates the Sec-Fetch-Site header as sent from supported web browsers.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-116607"
 title="Improper Control of Dynamically-Managed Code in Jolt Transform Preview"
 published="2026-12-01"
