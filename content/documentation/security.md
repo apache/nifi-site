@@ -105,6 +105,26 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-107165"
+title="Missing Authorization when Creating Parameter Contexts during Parameter Provider Application"
+published="2026-12-01"
+severity="Medium"
+products="Apache NiFi"
+affectedVersions="1.18.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16419"
+pullRequest="11775"
+reporter="ZeroVuln Labs" >}}
+
+Apache NiFi 1.18.0 through 2.12.0 can create a Parameter Context while applying parameters from a Parameter Provider. On a standalone deployment, the framework creates the context before completing
+the authorization checks for the application request, bypassing the write permission check required by the Parameter Context creation API. An authenticated user who is not authorized to create
+Parameter Contexts could create one by submitting a synchronized parameter group for a context name that does not already exist. Clustered deployments are not subject to this vulnerability because
+creation is replicated through the Parameter Context API, which enforces the write permission check. Apache NiFi installations that do not implement different levels of authorization for creating
+Parameter Contexts are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which authorizes write access for Parameter Context creation.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-107164"
 title="Missing Authorization when Attaching a Parameter Provider during Flow Replacement"
 published="2026-12-01"
