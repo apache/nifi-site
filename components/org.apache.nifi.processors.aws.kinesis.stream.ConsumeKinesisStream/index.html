@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,8 +2491,28 @@
           
 
 
-<h3>ConsumeKinesisStream 2.12.0</h3>
+<h3>ConsumeKinesisStream 2.13.0</h3>
 
+
+<div class="uk-alert uk-alert-danger">
+    <strong>ConsumeKinesisStream</strong> is <strong>deprecated</strong> and subject to removal in subsequent releases.
+
+    
+    <dl>
+        <dt>Background</dt>
+        <dd>NIFI-16546: Depends on the AWS Kinesis Client Library requiring buffering and locking outside of framework flow control</dd>
+    </dl>
+    
+
+    
+    <div class="uk-margin-top">Alternatives</div>
+    <ul class="uk-margin-remove-top">
+    
+        <li><a class="uk-link-reset" href="/components/org.apache.nifi.processors.aws.kinesis.ConsumeKinesis/">org.apache.nifi.processors.aws.kinesis.ConsumeKinesis</a></li>
+    
+    </ul>
+    
+</div>
 
 
 <dl class="uk-description-list">
@@ -2493,54 +2529,6 @@
     <dt>Supports Sensitive Dynamic Properties</dt>
     <dd>false</dd>
 </dl>
-
-
-
-
-<ul uk-accordion>
-    <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for ConsumeKinesisStream 2.12.0</a>
-        <div class="uk-accordion-content">
-            <!--
-  Licensed to the Apache Software Foundation (ASF) under one or more
-  contributor license agreements.  See the NOTICE file distributed with
-  this work for additional information regarding copyright ownership.
-  The ASF licenses this file to You under the Apache License, Version 2.0
-  (the "License"); you may not use this file except in compliance with
-  the License.  You may obtain a copy of the License at
-      http://www.apache.org/licenses/LICENSE-2.0
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
--->
-<h1 id="consumekinesisstream">ConsumeKinesisStream</h1>
-<h2 id="streaming-versus-batch-processing">Streaming Versus Batch Processing</h2>
-<p>ConsumeKinesisStream retrieves all Kinesis Records that it encounters in the configured Kinesis Stream. There are two
-common, broadly defined use cases.</p>
-<h3 id="per-message-use-case">Per-Message Use Case</h3>
-<p>By default, the Processor will create a separate FlowFile for each Kinesis Record (message) in the Stream and add
-attributes for shard id, sequence number, etc.</p>
-<h3 id="per-batch-use-case">Per-Batch Use Case</h3>
-<p>Another common use case is the desire to process all Kinesis Records retrieved from the Stream in a batch as a single
-FlowFile.</p>
-<p>The ConsumeKinesisStream Processor can optionally be configured with a Record Reader and Record Writer. When a Record
-Reader and Record Writer are configured, a single FlowFile will be created that will contain a Record for each Record
-within the batch of Kinesis Records (messages), instead of a separate FlowFile per Kinesis Record.</p>
-<p>The FlowFiles emitted in this mode will include the standard <code>record.*</code> attributes along with the same Kinesis Shard ID,
-Sequence Number and Approximate Arrival Timestamp; but the values will relate to the <strong>last</strong> Kinesis Record that was
-processed in the batch of messages constituting the content of the FlowFile.</p>
-<p>Once a Record Writer is set the Output Strategy can be set to <code>Use Wrapper</code> or <code>Use Content</code>. When <code>Use Wrapper</code> is
-picked the original content of the Kinesis Record will be wrapped under <code>value</code> key and an additional <code>metadata</code>
-key will be populated with Stream Name, Shard ID, Partition Key, Sequence Number, Sub Sequence Number, Approximate
-Arrival Timestamp and a Sharded Sequence Number that is a concatenation of Sequence and Sub Sequence Numbers that allows
-a single comparison record ordering.
-When <code>Use Content</code> is picked the original content of the Kinesis Record will be used as is.</p>
-
-        </div>
-    </li>
-</ul>
 
 
 
@@ -2707,6 +2695,21 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         <div><a href="/components/org.apache.nifi.processors.aws.credentials.provider.service.AWSCredentialsProviderControllerService/">org.apache.nifi.processors.aws.credentials.provider.service.AWSCredentialsProviderControllerService</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4336,6 +4339,21 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">org.apache.nifi.proxy.StandardProxyConfigurationService</a></div>
                         
                         
@@ -4551,7 +4569,17 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.cef.CEFReader/">org.apache.nifi.cef.CEFReader</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -5094,6 +5122,11 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.syslog.Syslog5424Reader/">org.apache.nifi.syslog.Syslog5424Reader</a></div>
                         
                         
@@ -5235,6 +5268,16 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         <div><a href="/components/org.apache.nifi.avro.AvroRecordSetWriter/">org.apache.nifi.avro.AvroRecordSetWriter</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -5788,6 +5831,13 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                         
                         
                         
+                        <div><a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">org.apache.nifi.services.protobuf.StandardProtobufWriter</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -6071,8 +6121,16 @@ When <code>Use Content</code> is picked the original content of the Kinesis Reco
                                 <span uk-icon="info" uk-tooltip="AWS Region Code : me-south-1"></span></li>
                             
                             <li>
+                                Middle East (Saudi Arabia)
+                                <span uk-icon="info" uk-tooltip="AWS Region Code : me-west-1"></span></li>
+                            
+                            <li>
                                 Middle East (UAE)
                                 <span uk-icon="info" uk-tooltip="AWS Region Code : me-central-1"></span></li>
+                            
+                            <li>
+                                South America (Chile)
+                                <span uk-icon="info" uk-tooltip="AWS Region Code : sa-west-1"></span></li>
                             
                             <li>
                                 South America (Sao Paulo)

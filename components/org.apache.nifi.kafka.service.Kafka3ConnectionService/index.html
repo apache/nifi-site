@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>Kafka3ConnectionService 2.12.0</h3>
+<h3>Kafka3ConnectionService 2.13.0</h3>
 
 
 
@@ -2622,7 +2638,7 @@ If Kafka does not acknowledge the message within this time period, the service w
             <a class="uk-accordion-title" href>
                 <span class="property-required">Transaction Isolation Level</span>
                 <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Specifies how the service should handle transaction isolation levels when communicating with Kafka.
-The uncommited option means that messages will be received as soon as they are written to Kafka but will be pulled, even if the producer cancels the transactions.
+The uncommitted option means that messages will be received as soon as they are written to Kafka but will be pulled, even if the producer cancels the transactions.
 The committed option configures the service to not receive any messages for which the producer&#39;s transaction was canceled, but this can result in some latency since the
 consumer must wait for the producer to finish its entire transaction instead of pulling as the messages become available.
 Corresponds to Kafka isolation.level property.
@@ -2634,7 +2650,7 @@ Corresponds to Kafka isolation.level property.
                     <dd>Transaction Isolation Level</dd>
                     <dt>Description</dt>
                     <dd>Specifies how the service should handle transaction isolation levels when communicating with Kafka.
-The uncommited option means that messages will be received as soon as they are written to Kafka but will be pulled, even if the producer cancels the transactions.
+The uncommitted option means that messages will be received as soon as they are written to Kafka but will be pulled, even if the producer cancels the transactions.
 The committed option configures the service to not receive any messages for which the producer&#39;s transaction was canceled, but this can result in some latency since the
 consumer must wait for the producer to finish its entire transaction instead of pulling as the messages become available.
 Corresponds to Kafka isolation.level property.
@@ -2696,6 +2712,16 @@ Corresponds to Kafka isolation.level property.
 
                     <dt>Service Implementations</dt>
                     <dd>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -3366,6 +3392,11 @@ Corresponds to Kafka isolation.level property.
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                     </dd>
 
                     
@@ -3394,6 +3425,82 @@ Corresponds to Kafka isolation.level property.
                             
                         </ul>
                     </dd>
+                    
+                </dl>
+            </div>
+        </li>
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span class="property-required">Max Fetch Size</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Maximum amount of data that the broker returns for a single fetch request across all partitions.
+Applies only when the per-partition limits of the partitions fetched from one broker add up to more than this value.
+A record batch larger than the limit is still returned so that the consumer can make progress.
+Corresponds to Kafka fetch.max.bytes property.
+</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small property-descriptor-content">
+                <dl class="uk-description-list">
+                    <dt>Display Name</dt>
+                    <dd>Max Fetch Size</dd>
+                    <dt>Description</dt>
+                    <dd>Maximum amount of data that the broker returns for a single fetch request across all partitions.
+Applies only when the per-partition limits of the partitions fetched from one broker add up to more than this value.
+A record batch larger than the limit is still returned so that the consumer can make progress.
+Corresponds to Kafka fetch.max.bytes property.
+</dd>
+                    <dt>API Name</dt>
+                    <dd>Max Fetch Size</dd>
+                    
+                    <dt>Default Value</dt>
+                    <dd>50 MB</dd>
+                    
+                    
+                    
+                    <dt>Expression Language Scope</dt>
+                    <dd>Not Supported</dd>
+                    <dt>Sensitive</dt>
+                    <dd>false</dd>
+                    <dt>Required</dt>
+                    <dd>true</dd>
+                    
+                </dl>
+            </div>
+        </li>
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span class="property-required">Max Partition Fetch Size</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Maximum amount of data that the broker returns for each partition in a single fetch.
+When a consumer is assigned only a few partitions, this limit determines how much data each poll returns and how much each consumer holds in memory.
+A record batch larger than the limit is still returned so that the consumer can make progress.
+Corresponds to Kafka max.partition.fetch.bytes property.
+</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small property-descriptor-content">
+                <dl class="uk-description-list">
+                    <dt>Display Name</dt>
+                    <dd>Max Partition Fetch Size</dd>
+                    <dt>Description</dt>
+                    <dd>Maximum amount of data that the broker returns for each partition in a single fetch.
+When a consumer is assigned only a few partitions, this limit determines how much data each poll returns and how much each consumer holds in memory.
+A record batch larger than the limit is still returned so that the consumer can make progress.
+Corresponds to Kafka max.partition.fetch.bytes property.
+</dd>
+                    <dt>API Name</dt>
+                    <dd>Max Partition Fetch Size</dd>
+                    
+                    <dt>Default Value</dt>
+                    <dd>1 MB</dd>
+                    
+                    
+                    
+                    <dt>Expression Language Scope</dt>
+                    <dd>Not Supported</dd>
+                    <dt>Sensitive</dt>
+                    <dd>false</dd>
+                    <dt>Required</dt>
+                    <dd>true</dd>
                     
                 </dl>
             </div>
@@ -3486,6 +3593,16 @@ entire &#39;send&#39; call. Corresponds to Kafka max.block.ms property
 
                     <dt>Service Implementations</dt>
                     <dd>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4050,6 +4167,11 @@ entire &#39;send&#39; call. Corresponds to Kafka max.block.ms property
                         
                         
                         <div><a href="/components/org.apache.nifi.oauth2.StandardOauth2AccessTokenProvider/">org.apache.nifi.oauth2.StandardOauth2AccessTokenProvider</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4848,7 +4970,22 @@ entire &#39;send&#39; call. Corresponds to Kafka max.block.ms property
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.ssl.PEMEncodedSSLContextProvider/">org.apache.nifi.ssl.PEMEncodedSSLContextProvider</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         

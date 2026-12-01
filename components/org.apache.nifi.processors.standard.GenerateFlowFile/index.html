@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>GenerateFlowFile 2.12.0</h3>
+<h3>GenerateFlowFile 2.13.0</h3>
 
 
 
@@ -2499,7 +2515,7 @@
 
 <ul uk-accordion>
     <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for GenerateFlowFile 2.12.0</a>
+        <a class="uk-accordion-title" href>Additional Details for GenerateFlowFile 2.13.0</a>
         <div class="uk-accordion-content">
             <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
@@ -2778,14 +2794,14 @@ inclusive.  A data size label, e.g. B, KB, MB, etc., must be  included in the Ex
         <li class="property-descriptor">
             <a class="uk-accordion-title" href>
                 <span class="property-required">Unique FlowFiles</span>
-                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">If true, each FlowFile that is generated will be unique. If false, all generated FlowFiles will have the same content. When Unique FlowFiles is false, the first FlowFile in a batch is written and additional FlowFiles clone that content.</div>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">If true, each FlowFile that is generated will be unique. If false, a random value will be generated and all FlowFiles will get the same content but this offers much higher throughput</div>
             </a>
             <div class="uk-accordion-content uk-padding-small property-descriptor-content">
                 <dl class="uk-description-list">
                     <dt>Display Name</dt>
                     <dd>Unique FlowFiles</dd>
                     <dt>Description</dt>
-                    <dd>If true, each FlowFile that is generated will be unique. If false, all generated FlowFiles will have the same content. When Unique FlowFiles is false, the first FlowFile in a batch is written and additional FlowFiles clone that content.</dd>
+                    <dd>If true, each FlowFile that is generated will be unique. If false, a random value will be generated and all FlowFiles will get the same content but this offers much higher throughput</dd>
                     <dt>API Name</dt>
                     <dd>Unique FlowFiles</dd>
                     
@@ -2880,6 +2896,26 @@ inclusive.  A data size label, e.g. B, KB, MB, etc., must be  included in the Ex
 
 
 
+
+<div class="component-section-header uk-margin">System Resource Considerations</div>
+<div>
+    <table class="uk-table uk-table-small uk-table-divider uk-box-shadow-small">
+        <thead>
+        <tr>
+            <th class="uk-width-1-4">Resource</th>
+            <th class="uk-width-3-4">Description</th>
+        </tr>
+        </thead>
+        <tbody>
+        
+        <tr>
+            <td>MEMORY</td>
+            <td class="uk-text-lighter">When Unique FlowFiles is false and Custom Text is not configured, the generated content is retained in memory while the Processor is scheduled. This intentional tradeoff avoids regenerating identical content for every FlowFile and provides higher throughput for load testing.</td>
+        </tr>
+        
+        </tbody>
+    </table>
+</div>
 
 
 

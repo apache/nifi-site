@@ -563,7 +563,7 @@
 </div>
     <main>
   <div class="uk-container">
-    <h1 id="apache-hahahugoshortcode18s0hbhb-security">Apache <span class="ni">Ni</span><span class="fi">Fi</span>
+    <h1 id="apache-hahahugoshortcode14s0hbhb-security">Apache <span class="ni">Ni</span><span class="fi">Fi</span>
  Security</h1>
 <p>Apache NiFi welcomes the responsible reporting of security vulnerabilities. Project Management Committee members will
 collaborate and respond to potential vulnerabilities, providing an assessment of the concern and a plan of action to
@@ -582,16 +582,42 @@ policy for general guidelines applicable disclosure of security issues for Apach
 and authorized users are responsible for the security of operating system commands and custom code. Privileged users are
 also responsible for designing processing pipelines with security measures appropriate to the level of trust expected
 for systems and services providing input to such processing pipelines.</p>
+<h3 id="component-configuration-security">Component Configuration Security</h3>
 <p>Configuring dangerous operating system commands or custom scripts is not a project security vulnerability.</p>
-<p>The framework supports configurable permissions that enable authorized users to execute code
-using several standard components. Components such as ExecuteProcess and ExecuteStreamCommand support
-running operating system commands, while other scripted components support executing custom code using
-different programming languages. Configuring these components with untrusted commands or arguments is
-contrary to best practices, but it does not constitute of security issue for remediation.</p>
+<p>Components such as ExecuteProcess and ExecuteStreamCommand support running operating system commands, while other
+scripted components support executing custom code using different programming languages. Configuring these components
+with untrusted commands or arguments is contrary to best practices, but it does not constitute a security issue for
+remediation.</p>
+<p>Processors such as ListFile and FetchFile support enumerating and reading operating system directories and files as the
+system user. It is the responsibility of the pipeline designer to select and validate property values for such
+Processors in order to avoid unexpected behavior.</p>
+<p>Processors such as ListenHTTP and HandleHttpRequest support receiving HTTP requests with or without TLS. The pipeline
+designer must configure sufficient network boundary protection against dangerous request headers or payloads. Such
+Processors may implement basic filtering strategies, but the security of the pipeline depends on filtering external to
+these Processors, and handling decisions after receiving initial requests. Configuring a Processor such as ListenHTTP
+connected to other Processors, without any kind of external or internal filtering, does not constitute a security
+vulnerability.</p>
+<h3 id="application-communication-security">Application Communication Security</h3>
 <p>The application implements process management and diagnostic operations using the HTTP protocol, with the default
 configuration binding to the localhost address. Privileged administrators can configure process management on an
 alternative address, which can alter the security posture of the application. It is the responsibility of privileged
 administrators to implement other protection strategies when changing the default bind address.</p>
+<p>The application supports clustering multiple nodes using a dedicated socket protocol, which an administrator must
+restrict to cluster members. Cluster communication uses mutual TLS when the configuration includes a private key, server
+certificate, and trusted certificate authorities. Cluster communication over TLS restricts access based on trusted
+certificate authorities, requiring a certificate issuer scoped to the cluster to ensure limited access. The application
+supports a configurable list of allowed Internet Protocol addresses to restrict cluster communication, and it is the
+responsibility of the application administrator to implement adequate network boundary protection of the ports used for
+the cluster protocol.</p>
+<h3 id="rest-api-authorization-security">REST API Authorization Security</h3>
+<p>The application supports multiple users with different levels of access, but the level of access includes both explicit
+and implicit privileges. The project deprecated historical support for component-level restrictions in version 2.8.0
+and removed enforcement of the Restricted annotation in version 2.10.0. The project also deprecated fine-grained
+authorization for components and process groups in version 2.12.0. These deprecations reflect the current security
+expectations for authorization of REST API operations. Based on these expectations, users with write access to a process
+group have privileges to configure custom code, which includes operating system access as the system user. For this
+reason, apparent gaps in authorization handling code may not constitute security vulnerabilities when the user already
+has write access to configure a Processor.</p>
 <h2 id="reporting-process">Reporting Process</h2>
 <ul>
 <li>Notify the project on initial discovery of a potential security vulnerability</li>
@@ -619,6 +645,350 @@ administrators to implement other protection strategies when changing the defaul
 </ul>
 <h1 id="published-vulnerabilities">Published Vulnerabilities</h1>
 <p>The following announcements include published vulnerabilities that apply directly to Apache NiFi components.</p>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-116636">CVE-2026-116636</h3>
+
+  <ul>
+    <li>Title: Missing Cross-Site Request Forgery Protection for Client Certificate Authentication</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Medium</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.14.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: Adam Korczynski</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-116636" target="_blank">CVE-2026-116636</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-116636" target="_blank">CVE-2026-116636</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16510" target="_blank">NIFI-16510</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11855" target="_blank">11855</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.14.0 through 2.12.0 apply Cross-Site Request Forgery protection to REST API requests only when the request carries the Authorization Bearer cookie, conditioning Request Token enforcement
+on the presence of that cookie. Installations that authenticate users with X.509 client certificates do not use that cookie, so state-changing requests authenticated by a client certificate are
+processed without Cross-Site Request Forgery evaluation. A page on an unrelated origin can cause a browser that holds a selected client certificate to submit authenticated state-changing requests,
+within the scope of the certificate user's authorizations and without reading the response. Installations that authenticate interactive users with other strategies are not subject to this
+vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which evaluates the Sec-Fetch-Site header as sent from supported web browsers.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-116607">CVE-2026-116607</h3>
+
+  <ul>
+    <li>Title: Improper Control of Dynamically-Managed Code in Jolt Transform Preview</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Medium</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.0.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: Sahar Avitan of FAZE Security</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-116607" target="_blank">CVE-2026-116607</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-116607" target="_blank">CVE-2026-116607</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16565" target="_blank">NIFI-16565</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11904" target="_blank">11904</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.0.0 through 2.12.0 include the JoltTransformJSON Processor, which provides an advanced configuration user interface with a service for previewing Jolt specifications. The preview service
+did not restrict chained operations to standard Jolt transforms, and did not check the type of named classes before construction. This lack of restriction allowed an authenticated user to select Java
+classes for instantiation within the application process. Apache NiFi installations that do not include the nifi-jolt-nar are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the
+recommended mitigation, restricting preview operations to standard Jolt transforms and checking the class type before construction.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-111725">CVE-2026-111725</h3>
+
+  <ul>
+    <li>Title: Information Disclosure of Process Environment through Jolt Transform JSON Advanced UI</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Medium</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.10.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: Adam Korczynski</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-111725" target="_blank">CVE-2026-111725</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-111725" target="_blank">CVE-2026-111725</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16466" target="_blank">NIFI-16466</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11812" target="_blank">11812</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.10.0 through 2.12.0 include an advanced user interface for the JoltTransformJSON Processor that evaluates a caller-supplied specification, with optional Expression Language, and returns
+the transformed result. Names not present in the attributes supplied with the request are resolved from the process environment and JVM system properties. The interface requires an authenticated user
+and does not require a component access policy, so an authenticated user with no granted policies can retrieve those values. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which limits
+specification preview evaluation to the attributes supplied with the request.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-107165">CVE-2026-107165</h3>
+
+  <ul>
+    <li>Title: Missing Authorization when Creating Parameter Contexts during Parameter Provider Application</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Medium</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.18.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: ZeroVuln Labs</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-107165" target="_blank">CVE-2026-107165</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-107165" target="_blank">CVE-2026-107165</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16419" target="_blank">NIFI-16419</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11775" target="_blank">11775</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.18.0 through 2.12.0 can create a Parameter Context while applying parameters from a Parameter Provider. On a standalone deployment, the framework creates the context before completing
+the authorization checks for the application request, bypassing the write permission check required by the Parameter Context creation API. An authenticated user who is not authorized to create
+Parameter Contexts could create one by submitting a synchronized parameter group for a context name that does not already exist. Clustered deployments are not subject to this vulnerability because
+creation is replicated through the Parameter Context API, which enforces the write permission check. Apache NiFi installations that do not implement different levels of authorization for creating
+Parameter Contexts are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which authorizes write access for Parameter Context creation.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-107164">CVE-2026-107164</h3>
+
+  <ul>
+    <li>Title: Missing Authorization when Attaching a Parameter Provider during Flow Replacement</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Low</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.18.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: ZeroVuln Labs</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-107164" target="_blank">CVE-2026-107164</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-107164" target="_blank">CVE-2026-107164</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16418" target="_blank">NIFI-16418</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11803" target="_blank">11803</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.18.0 through 2.12.0 allow a Process Group flow replacement to attach a Parameter Provider to an existing Parameter Context. The direct Parameter Context API requires write permission for
+this change, but the flow replacement path requires write permission only when a parameter is added or the inherited Parameter Context list changes. An authenticated user with write permission on a
+Process Group, but only read permission on a shared Parameter Context, could attach a Parameter Provider and mark the association as synchronized. The change does not fetch or apply parameter values.
+A subsequent authorized parameter application is required before components bound to the context are affected. Apache NiFi installations that do not implement different levels of authorization for
+reading and modifying Parameter Contexts are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which requires write permission on an existing Parameter
+Context when the proposed flow would attach a Parameter Provider.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-107163">CVE-2026-107163</h3>
+
+  <ul>
+    <li>Title: Incorrect Handling of Proxied Entity Identity during Cluster Request Replication</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: High</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 2.0.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: ZeroVuln Labs and wirsbf</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-107163" target="_blank">CVE-2026-107163</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-107163" target="_blank">CVE-2026-107163</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16417" target="_blank">NIFI-16417</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11765" target="_blank">11765</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 2.0.0 through 2.12.0 replicate authenticated user requests between cluster nodes and identify the user through the X-ProxiedEntitiesChain header. The framework builds that header from the
+authenticated user, but it does not remove a differently cased copy supplied by the client. Later header normalization can allow the client-supplied value to replace the authenticated user's identity.
+An authenticated user can therefore cause replicated requests to run as another identity. Apache NiFi installations that are not configured as a cluster are not subject to this vulnerability.
+Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which removes case-variant proxied-entity headers before setting the framework-generated value.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-97734">CVE-2026-97734</h3>
+
+  <ul>
+    <li>Title: Authorization Bypass for Parameter Context Update and Validation Requests</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Low</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.10.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: Mike Read from JP Morgan</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-97734" target="_blank">CVE-2026-97734</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-97734" target="_blank">CVE-2026-97734</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16368" target="_blank">NIFI-16368</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11695" target="_blank">11695</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.10.0 through 2.12.0 provide Parameter Context update and validation REST API methods that accept a Parameter Context Identifier in both the request path and request body. The framework
+authorized requests using the Identifier from the request path while some processing used the Identifier from the request body. As a result, an authenticated user with read and write access to one
+Parameter Context could submit a crafted update targeting another Parameter Context for which the user did not have write access. Existing authorization checks on affected components limited direct
+modifications to Parameter Context metadata and unreferenced Parameters. The validation request method could also process a different readable Parameter Context than the one authorized in the request
+path. Apache NiFi installations that do not implement different levels of authorization across Parameter Contexts are not subject to this vulnerability because the framework enforces write permissions
+as the security boundary. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which requires Parameter Context Identifiers in request bodies to match the Identifier in the request path
+before processing update and validation requests.
+
+
+  </p>
+</div>
+<div class="vulnerability-container">
+  <h3 id="CVE-2026-97733">CVE-2026-97733</h3>
+
+  <ul>
+    <li>Title: Missing Authorization for Controller Service Referencing Component Updates</li>
+    <li>Published: 2026-12-01</li>
+    <li>Severity: Medium</li>
+    <li>Products: Apache NiFi</li>
+    <li>Affected Versions: 1.0.0 to 2.12.0</li>
+    <li>Fixed Versions: 2.13.0</li>
+    <li>Reporter: Mike Read from JP Morgan and Narasimha Tiruveedula</li>
+    <li>References
+      <ul>
+        <li>
+          CVE Record: <a href="https://www.cve.org/CVERecord?id=CVE-2026-97733" target="_blank">CVE-2026-97733</a>
+        </li>
+        <li>
+          NVD Record: <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-97733" target="_blank">CVE-2026-97733</a>
+        </li>
+        <li>
+          Apache Jira Issue: <a href="https://issues.apache.org/jira/browse/NIFI-16366" target="_blank">NIFI-16366</a>
+        </li>
+        
+        <li>
+          GitHub Pull Request: <a href="https://github.com/apache/nifi/pull/11694" target="_blank">11694</a>
+        </li>
+        
+      </ul>
+    </li>
+  </ul>
+
+  <p class="vulnerability-description">
+    
+
+Apache NiFi 1.0.0 through 2.12.0 provide a Controller Service references REST API method that authorizes component state changes using referencing component revisions supplied in the request. An
+authenticated user can submit an empty or incomplete set of revisions, bypassing authorization checks while the framework resolves and updates the complete transitive set of referencing components,
+allowing the user to enable or disable referencing Controller Services and start or stop referencing Processors, Reporting Tasks, and Flow Analysis Rules without authorization for those components.
+Apache NiFi installations where every authenticated user is trusted to operate all flow components are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation,
+which validates matching Controller Service identifiers and authorizes the complete server-resolved set of referencing components before applying state changes.
+
+
+  </p>
+</div>
 <div class="vulnerability-container">
   <h3 id="CVE-2026-87976">CVE-2026-87976</h3>
 

@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>QuerySalesforceObject 2.12.0</h3>
+<h3>QuerySalesforceObject 2.13.0</h3>
 
 
 
@@ -2499,7 +2515,7 @@
 
 <ul uk-accordion>
     <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for QuerySalesforceObject 2.12.0</a>
+        <a class="uk-accordion-title" href>Additional Details for QuerySalesforceObject 2.13.0</a>
         <div class="uk-accordion-content">
             <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
@@ -2553,6 +2569,10 @@ than the previous run time but earlier than the current run time.</p>
 which processing builds the initial query. The format must adhere to the Salesforce SOQL standards (see Salesforce
 documentation). The Age Delay moves the time of the records to be processed earlier than the current run time if
 necessary.</p>
+<p>The &lsquo;sObject Name&rsquo; and &lsquo;Field Names&rsquo; properties can reference attributes of an incoming flowfile. When the Age Field
+property is set, the processor stores the end of the last time window separately for each queried sObject, so the same
+processor can incrementally query several objects. The Age Field must be a datetime field that exists on every object
+that is queried, as the name is shared across them.</p>
 
         </div>
     </li>
@@ -2896,7 +2916,7 @@ necessary.</p>
                     
                     
                     <dt>Expression Language Scope</dt>
-                    <dd>Environment variables defined at JVM level and system properties</dd>
+                    <dd>Environment variables and FlowFile Attributes</dd>
                     <dt>Sensitive</dt>
                     <dd>false</dd>
                     <dt>Required</dt>
@@ -3068,6 +3088,16 @@ necessary.</p>
 
                     <dt>Service Implementations</dt>
                     <dd>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -3738,6 +3768,11 @@ necessary.</p>
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                     </dd>
 
                     
@@ -3895,6 +3930,16 @@ necessary.</p>
                         
                         
                         <div><a href="/components/org.apache.nifi.avro.AvroRecordSetWriter/">org.apache.nifi.avro.AvroRecordSetWriter</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4448,6 +4493,13 @@ necessary.</p>
                         
                         
                         
+                        <div><a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">org.apache.nifi.services.protobuf.StandardProtobufWriter</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4607,7 +4659,7 @@ necessary.</p>
                     
                     
                     <dt>Expression Language Scope</dt>
-                    <dd>Environment variables defined at JVM level and system properties</dd>
+                    <dd>Environment variables and FlowFile Attributes</dd>
                     <dt>Sensitive</dt>
                     <dd>false</dd>
                     <dt>Required</dt>
@@ -4654,7 +4706,7 @@ necessary.</p>
         <tbody>
         <tr>
             <td>CLUSTER</td>
-            <td class="uk-text-lighter">When &#39;Age Field&#39; is set, after performing a query the time of execution is stored. Subsequent queries will be augmented with an additional condition so that only records that are newer than the stored execution time (adjusted with the optional value of &#39;Age Delay&#39;) will be retrieved. State is stored across the cluster so that this Processor can be run on Primary Node only and if a new Primary Node is selected, the new node can pick up where the previous node left off, without duplicating the data.</td>
+            <td class="uk-text-lighter">When &#39;Age Field&#39; is set, after performing a query the time of execution is stored for the queried sObject. Subsequent queries of the same sObject will be augmented with an additional condition so that only records that are newer than the stored execution time (adjusted with the optional value of &#39;Age Delay&#39;) will be retrieved. State is stored across the cluster so that this Processor can be run on Primary Node only and if a new Primary Node is selected, the new node can pick up where the previous node left off, without duplicating the data.</td>
         </tr>
         </tbody>
     </table>

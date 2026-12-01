@@ -720,7 +720,7 @@ expression and then get the String representation of the value.</p>
 <p>The FlowFile is a proxy to the Java <code>InputFlowFile</code> object. This exposes the following methods:</p>
 </div>
 <div class="paragraph">
-<p><code>getContentsAsBytes</code> : returns the contents of the FlowFile as a byte array. This method should be used conservatively, as it it loads entire contents
+<p><code>getContentsAsBytes</code> : returns the contents of the FlowFile as a byte array. This method should be used conservatively, as it loads entire contents
 of the FlowFile into a byte array on the Java side, and then sends a copy to the Python side. As a result, the FlowFile&#8217;s contents are buffered into memory
 twice, once on the Java heap and once in the Python process.</p>
 </div>
@@ -1090,7 +1090,7 @@ Any relationship returned by <code>getRelationships</code> appears besides the <
 <div class="paragraph">
 <p>As noted above, the <code>ProcessorDetails</code> and <code>Java</code> inner classes are important to Processors. The <code>Java</code> inner class must be defined
 on all Processors and must include a member named <code>implements</code> that is a list of Java interfaces that the class implements. This is
-important, as it allows the Py4J protocol to understand how to interact with this obect from the Java side.</p>
+important, as it allows the Py4J protocol to understand how to interact with this object from the Java side.</p>
 </div>
 <div class="paragraph">
 <p>The <code>ProcessorDetails</code> class tells NiFi about the Processor so that it can allow configuration of the Processor seamlessly through the NiFi UI.

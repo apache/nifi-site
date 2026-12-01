@@ -1856,6 +1856,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.azure.AzureEntraDatabasePasswordProvider/">AzureEntraDatabasePasswordProvider</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.services.azure.eventhub.AzureEventHubRecordSink/">AzureEventHubRecordSink</a>
                 </li>
                 
@@ -1877,6 +1881,10 @@
                 
                 <li >
                   <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceWriter/">ConfluentEncodedSchemaReferenceWriter</a>
+                </li>
+                
+                <li >
+                  <a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentProtobufMessageIndexWriter/">ConfluentProtobufMessageIndexWriter</a>
                 </li>
                 
                 <li >
@@ -2236,6 +2244,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.services.protobuf.StandardProtobufWriter/">StandardProtobufWriter</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.proxy.StandardProxyConfigurationService/">StandardProxyConfigurationService</a>
                 </li>
                 
@@ -2412,6 +2424,10 @@
                 </li>
                 
                 <li >
+                  <a href="/components/org.apache.nifi.gitea.GiteaFlowRegistryClient/">GiteaFlowRegistryClient</a>
+                </li>
+                
+                <li >
                   <a href="/components/org.apache.nifi.github.GitHubFlowRegistryClient/">GitHubFlowRegistryClient</a>
                 </li>
                 
@@ -2475,7 +2491,7 @@
           
 
 
-<h3>ExcelReader 2.12.0</h3>
+<h3>ExcelReader 2.13.0</h3>
 
 
 
@@ -2499,7 +2515,7 @@
 
 <ul uk-accordion>
     <li class="additional-details">
-        <a class="uk-accordion-title" href>Additional Details for ExcelReader 2.12.0</a>
+        <a class="uk-accordion-title" href>Additional Details for ExcelReader 2.13.0</a>
         <div class="uk-accordion-content">
             <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
@@ -2565,6 +2581,10 @@ within those ten rows, but if they are all blank, then this strategy will fail t
 Schema&rdquo; strategy, the Reader will determine the schema by first parsing all data in the FlowFile, keeping track of all
 fields that it has encountered and the type of each field. Once all data has been parsed, a schema is formed that
 encompasses all fields that have been encountered.</p>
+<p>When using the &ldquo;Use Starting Row&rdquo; strategy, a row having more cells than the header row causes schema inference to
+fail. This often happens with spreadsheets edited by hand, where cells to the right of the data are blank but formatted.
+Setting the &ldquo;Ignore Cells Beyond Header&rdquo; property to true ignores the cells beyond the last header column instead. Blank
+cells are ignored silently, while a warning is logged for each sheet where the ignored cells contain a value.</p>
 <p>A common concern when inferring schemas is how to handle the condition of two values that have different types. For
 example, consider a FlowFile with the following two records:</p>
 <pre tabindex="0"><code>name, age
@@ -2820,6 +2840,70 @@ consists of 3 different records. The first record will contain the following val
                     <dd>false</dd>
                     <dt>Required</dt>
                     <dd>false</dd>
+                    
+                </dl>
+            </div>
+        </li>
+        
+        <li class="property-descriptor">
+            <a class="uk-accordion-title" href>
+                <span class="property-required">Ignore Cells Beyond Header</span>
+                <div class="uk-width-2-3 uk-align-right uk-margin-remove uk-text-truncate uk-text-lighter">Whether to ignore cells located beyond the last column of the header row, instead of failing schema inference. Such cells are often blank but formatted. A warning is logged when ignored cells contain a value. Only the rows evaluated by the &#39;Row Evaluation Strategy&#39; property are checked.</div>
+            </a>
+            <div class="uk-accordion-content uk-padding-small property-descriptor-content">
+                <dl class="uk-description-list">
+                    <dt>Display Name</dt>
+                    <dd>Ignore Cells Beyond Header</dd>
+                    <dt>Description</dt>
+                    <dd>Whether to ignore cells located beyond the last column of the header row, instead of failing schema inference. Such cells are often blank but formatted. A warning is logged when ignored cells contain a value. Only the rows evaluated by the &#39;Row Evaluation Strategy&#39; property are checked.</dd>
+                    <dt>API Name</dt>
+                    <dd>Ignore Cells Beyond Header</dd>
+                    
+                    <dt>Default Value</dt>
+                    <dd>false</dd>
+                    
+                    
+                    <dt>Allowable Values</dt>
+                    <dd>
+                        <ul>
+                            
+                            <li>
+                                true
+                                </li>
+                            
+                            <li>
+                                false
+                                </li>
+                            
+                        </ul>
+                    </dd>
+                    
+                    
+                    <dt>Expression Language Scope</dt>
+                    <dd>Not Supported</dd>
+                    <dt>Sensitive</dt>
+                    <dd>false</dd>
+                    <dt>Required</dt>
+                    <dd>true</dd>
+                    
+                    <dt>Dependencies</dt>
+                    <dd>
+                        <ul>
+                            
+                            <li>
+                                <span>Schema Access Strategy</span>
+                                <span class="uk-text-light">is set to any
+                                
+                                  of
+                                
+                                </span>
+                                
+                                [Use Starting Row]
+                                
+                            </li>
+                            
+                        </ul>
+                    </dd>
                     
                 </dl>
             </div>
@@ -3328,7 +3412,22 @@ consists of 3 different records. The first record will contain the following val
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceReader/">org.apache.nifi.confluent.schemaregistry.ConfluentEncodedSchemaReferenceReader</a></div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         
                         
                         
@@ -4073,6 +4172,16 @@ consists of 3 different records. The first record will contain the following val
                         
                         
                         
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         <div><a href="/components/org.apache.nifi.confluent.schemaregistry.ConfluentSchemaRegistry/">org.apache.nifi.confluent.schemaregistry.ConfluentSchemaRegistry</a></div>
                         
                         
@@ -4110,6 +4219,11 @@ consists of 3 different records. The first record will contain the following val
                         
                         
                         <div><a href="/components/org.apache.nifi.db.schemaregistry.DatabaseTableSchemaRegistry/">org.apache.nifi.db.schemaregistry.DatabaseTableSchemaRegistry</a></div>
+                        
+                        
+                        
+                        
+                        
                         
                         
                         

@@ -472,7 +472,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 </li>
 <li><a href="#Configuring_a_ProcessGroup">Configuring a Process Group</a>
 <ul class="sectlevel3">
-<li><a href="#General_tab_ProcessGroup">General Tab</a></li>
+<li><a href="#Settings_tab_ProcessGroup">Settings Tab</a></li>
 <li><a href="#controller-services">Controller Services</a></li>
 </ul>
 </li>
@@ -602,12 +602,6 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#stop-version-control">Stop Version Control</a></li>
 <li><a href="#nested-versioned-flows">Nested Versioned Flows</a></li>
 <li><a href="#parameters-in-versioned-flows">Parameters in Versioned Flows</a></li>
-<li><a href="#Restricted_Components_in_Versioned_Flows">Restricted Components in Versioned Flows</a>
-<ul class="sectlevel3">
-<li><a href="#restricted-controller-service-created-in-root-process-group">Restricted Controller Service Created in Root Process Group</a></li>
-<li><a href="#restricted-controller-service-created-in-process-group">Restricted Controller Service Created in Process Group</a></li>
-</ul>
-</li>
 </ul>
 </li>
 <li><a href="#data_provenance">Data Provenance</a>
@@ -799,13 +793,13 @@ UI may become unavailable.</p>
 	Bulletins from all components can also be viewed and filtered in the Bulletin Board Page, available in the Global Menu.</p>
 </div>
 <div class="paragraph">
-<p><strong>flow.xml.gz</strong>: Everything the DFM puts onto the NiFi User Interface canvas is written, in real time, to one file called the <em>flow.xml.gz</em>. This file is located in the <code>nifi/conf</code> directory by default.
+<p><strong>flow.json.gz</strong>: Everything the DFM puts onto the NiFi User Interface canvas is written, in real time, to one file called the <em>flow.json.gz</em>. This file is located in the <code>nifi/conf</code> directory by default.
 	Any change made on the canvas is automatically saved to this file, without the user needing to click a "Save" button.
 	In addition, NiFi automatically creates a backup copy of this file in the archive directory when it is updated.
-	You can use these archived files to rollback flow configuration. To do so, stop NiFi, replace <em>flow.xml.gz</em> with a desired backup copy, then restart NiFi.
-	In a clustered environment, stop the entire NiFi cluster, replace the <em>flow.xml.gz</em> of one of nodes, and restart the node. Remove <em>flow.xml.gz</em> from other nodes.
+	You can use these archived files to rollback flow configuration. To do so, stop NiFi, replace <em>flow.json.gz</em> with a desired backup copy, then restart NiFi.
+	In a clustered environment, stop the entire NiFi cluster, replace the <em>flow.json.gz</em> of one of nodes, and restart the node. Remove <em>flow.json.gz</em> from other nodes.
 	Once you confirmed the node starts up as a one-node cluster, start the other nodes. The replaced flow configuration will be synchronized across the cluster.
-	The name and location of <em>flow.xml.gz</em>, and auto archive behavior are configurable. See the <a href="administration-guide.html#core_properties">System Administrator’s Guide</a> for further details.</p>
+	The name and location of <em>flow.json.gz</em>, and auto archive behavior are configurable. See the <a href="administration-guide.html#core_properties">System Administrator’s Guide</a> for further details.</p>
 </div>
 </div>
 </div>
@@ -911,12 +905,6 @@ is visible and available to you, depending on the privileges assigned to you.</p
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">query provenance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Allows users to submit a provenance search and request even lineage</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">access restricted components</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Allows users to create/modify restricted components assuming other permissions are sufficient. The restricted
-components may indicate which specific permissions are required. Permissions can be granted for specific restrictions or be granted regardless
-of restrictions. If permission is granted regardless of restrictions, the user can create/modify all restricted components.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">access all policies</p></td>
@@ -1055,32 +1043,7 @@ This section looks at each of the Components in that toolbar:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>In the top-right corner, the user is able to filter the list based on the Processor Type or the Tags associated with a Processor.
-Processor developers have the ability to add Tags to their Processors. These tags are used in this dialog for filtering and are
-displayed on the left-hand side in a Tag Cloud. The more Processors that exist with a particular Tag, the larger the Tag appears
-in the Tag Cloud. Clicking a Tag in the Cloud will filter the available Processors to only those that contain that Tag. If multiple
-Tags are selected, only those Processors that contain all of those Tags are shown. For example, if we want to show only those
-Processors that allow us to ingest files, we can select both the <code>files</code> Tag and the <code>ingest</code> Tag:</p>
-</div>
-<div class="imageblock">
-<div class="content">
-<img src="./images/add-processor-with-tag-cloud.png" alt="Add Processor with Tag Cloud">
-</div>
-</div>
-<div class="paragraph">
-<p>Restricted components will be marked with a
-<span class="image"><img src="./images/restricted.png" alt="Restricted"></span>
-icon next to their name. These are components
-that can be used to execute arbitrary unsanitized code provided by the operator through the NiFi REST API/UI or can be used to obtain
-or alter data on the NiFi host system using the NiFi OS credentials. These components could be used by an otherwise authorized NiFi
-user to go beyond the intended use of the application, escalate privilege, or could expose data about the internals of the NiFi process
-or the host system. All of these capabilities should be considered privileged, and admins should be aware of these capabilities and
-explicitly enable them for a subset of trusted users. Before a user is allowed to create and modify restricted components they must be granted access. Hovering over the <span class="image"><img src="./images/restricted.png" alt="Restricted"></span>
-icon will display the specific permissions a restricted component requires. Permissions can be
-assigned regardless of restrictions. In this case, the user will have access to all restricted components. Alternatively, users can
-be assigned access to specific restrictions. If the user has been granted access to all restrictions a component requires, they will
-have access to that component assuming otherwise sufficient permissions. For more information refer to
-<a href="#UI-with-multi-tenant-authorization">Accessing the UI with Multi-Tenant Authorization</a> and <a href="#Restricted_Components_in_Versioned_Flows">Restricted Components in Versioned Flows</a>.</p>
+<p>In the top-left corner, the user is able to filter the list based on the Processor Type.</p>
 </div>
 <div class="paragraph">
 <p>Clicking the "Add" button or double-clicking on a Processor Type will add the selected Processor to the canvas at the
@@ -1535,10 +1498,20 @@ unpaired Unicode surrogate codepoints will not be retained in any configuration:
 </div>
 <div class="paragraph">
 <p>This tab contains several different configuration items. First, it allows the DFM to change the name of the Processor.
-The name of a Processor by default is the same as the Processor type. Next to the Processor Name is a checkbox, indicating
- whether the Processor is Enabled. When a Processor is added to the canvas, it is enabled. If the
-Processor is disabled, it cannot be started. The disabled state is used to indicate that when a group of Processors is started,
-such as when a DFM starts an entire Process Group, this (disabled) Processor should be excluded.</p>
+The name of a Processor by default is the same as the Processor type.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When a Processor is added to the canvas, it is enabled. If the Processor is disabled, it cannot be started. The disabled state is used to indicate that when a group of Processors is started,
+such as when a DFM starts an entire Process Group, this (disabled) Processor should be excluded.
+</td>
+</tr>
+</table>
 </div>
 <div class="paragraph">
 <p>Below the Name configuration, the Processor&#8217;s unique identifier is displayed along with the Processor&#8217;s type and NAR bundle. These values cannot be modified.</p>
@@ -1560,7 +1533,7 @@ prevent the Processor from being scheduled to run for some period of time. That 
 the 'Yield Duration'. The default value is <code>1 second</code>.</p>
 </div>
 <div class="paragraph">
-<p>The last configurable option on the left-hand side of the Settings tab is the Bulletin level. Whenever the Processor writes
+<p>The last configurable option of the Settings tab is the Bulletin level. Whenever the Processor writes
 to its log, the Processor also will generate a Bulletin. This setting indicates the lowest level of Bulletin that should be
 shown in the User Interface. By default, the Bulletin level is set to <code>WARN</code>, which means it will display all warning and error-level
 bulletins.</p>
@@ -1758,6 +1731,14 @@ the user is either provided a drop-down from which to choose a value or is given
 </div>
 <div class="imageblock">
 <div class="content">
+<img src="./images/properties-tab-verification-success.png" alt="Perform Verification (Success)">
+</div>
+</div>
+<div class="paragraph">
+<p>Clicking the checkmark next to <code>Verification</code>, performs a validation test against the current configurations of the Processor. Any discrepancies found will be shown at the top of the verification window and will provide guidance on what corrections need to be made to resolve any discrepancies.</p>
+</div>
+<div class="imageblock">
+<div class="content">
 <img src="./images/edit-property-dropdown.png" alt="Edit Property with Dropdown">
 </div>
 </div>
@@ -1791,7 +1772,10 @@ configuration and does not include Sensitive Values in exported Flow Definitions
 ). Clicking it will remove the User-Defined property from the Processor.</p>
 </div>
 <div class="paragraph">
-<p>Some processors also have an Advanced User Interface (UI) built into them. For example, the UpdateAttribute processor has an Advanced UI. To access the Advanced UI, click the "Advanced" button that appears at the bottom of the Configure Processor window. Only processors that have an Advanced UI will have this button.</p>
+<p>Some processors also have an Advanced User Interface (UI) built into them. For example, the UpdateAttribute processor has an Advanced UI. To access the Advanced UI, right-click the Processor and choose the "Advanced" option from the context menu. Only processors that have an Advanced UI will have this option.</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="./images/update-attribute-advanced.png" alt="UpdateAttribute 'Advanced' option "></span></p>
 </div>
 <div class="paragraph">
 <p>Some processors have properties that refer to other components, such as Controller Services, which also need to be configured. For example, the GetHTTP processor has an SSLContextService property, which refers to the StandardSSLContextService controller service. When DFMs want to configure this property but have not yet created and configured the controller service, they have the option to create the service on the spot, as depicted in the image below. For more information about configuring Controller Services, see the <a href="#Controller_Services">Controller Services</a> section.</p>
@@ -1893,7 +1877,7 @@ whatever comments are appropriate for this component. Use of the Comments tab is
 <div class="sect3">
 <h4 id="additional-help"><a class="anchor" href="#additional-help"></a>Additional Help</h4>
 <div class="paragraph">
-<p>You can access additional documentation about each Processor&#8217;s usage by right-clicking on the Processor and selecting 'Usage' from the context menu. Alternatively, select Help from the Global Menu in the top-right corner of the UI to display a Help page with all of the documentation, including usage documentation for all the Processors that are available. Click on the desired Processor to view usage documentation.</p>
+<p>You can access additional documentation about each Processor&#8217;s usage by right-clicking on the Processor and selecting 'View Documentation' from the context menu. Alternatively, select Help from the Global Menu in the top-right corner of the UI to display a Help page with all of the documentation, including usage documentation for all the Processors that are available. Click on the desired Processor to view usage documentation.</p>
 </div>
 </div>
 </div>
@@ -1908,12 +1892,12 @@ whatever comments are appropriate for this component. Use of the Comments tab is
 </div>
 </div>
 <div class="sect3">
-<h4 id="General_tab_ProcessGroup"><a class="anchor" href="#General_tab_ProcessGroup"></a>General Tab</h4>
+<h4 id="Settings_tab_ProcessGroup"><a class="anchor" href="#Settings_tab_ProcessGroup"></a>Settings Tab</h4>
 <div class="paragraph">
-<p>This tab contains several different configuration items. First is the Process Group Name. This is the name that is shown at the top of the Process Group on the canvas as well as in the breadcrumbs at the bottom of the UI. For the Root Process Group (i.e., the highest level group), this is also the name that is shown as the title of the browser tab. Note that this information is visible to any other NiFi instance that connects remotely to this instance (using Remote Process Groups, a.k.a., <a href="#site-to-site">Site-to-Site</a>).</p>
+<p>This tab contains several different configuration items. First is the Process Group&#8217;s Name. This is the name that is shown at the top of the Process Group on the canvas as well as in the breadcrumbs at the bottom of the UI. For the Root Process Group (i.e., the highest level group), this is also the name that is shown as the title of the browser tab. Note that this information is visible to any other NiFi instance that connects remotely to this instance (using Remote Process Groups, a.k.a., <a href="#site-to-site">Site-to-Site</a>).</p>
 </div>
 <div class="paragraph">
-<p>The next configuration element is the Process Group Parameter Context, which is used to provide parameters to components of the flow. From this drop-down, the user is able to choose which Parameter Context should be bound to this Process Group and can optionally create a new one to bind to the Process Group. For more information refer to <a href="#Parameters">Parameters</a> and <a href="#parameter-contexts">Parameter Contexts</a>.</p>
+<p>The next configuration element is the Parameter Context, which is used to provide parameters to components of the flow. From this drop-down, the user is able to choose which Parameter Context should be bound to this Process Group and can optionally create a new one to bind to the Process Group. For more information refer to <a href="#Parameters">Parameters</a> and <a href="#parameter-contexts">Parameter Contexts</a>.</p>
 </div>
 <div class="paragraph">
 <p>The next section provides configuration elements for determining how the Process Group should be scheduled to run. NiFi
@@ -1947,7 +1931,7 @@ See <a href="#Execution_Engines">Execution Engines</a> for more information.</p>
 are able, provided that back pressure does not prevent them from doing so.</p>
 </div>
 <div class="paragraph">
-<p>When the FlowFile Concurrency is configured to "Single FlowFile Per Node", the Input Ports will only allow a single FlowFile through at at time.
+<p>When the FlowFile Concurrency is configured to "Single FlowFile Per Node", the Input Ports will only allow a single FlowFile through at a time.
 Once that FlowFile enters the Process Group, no additional FlowFiles will be brought in until all FlowFiles have left the Process Group (either by
 being removed from the system/auto-terminated, or by exiting through an Output Port). This will often result in slower performance, as it reduces
 the parallelization that NiFi uses to process the data. However, there are several reasons that a user may want to use this approach. A common use case
@@ -2152,7 +2136,7 @@ Setting the Default FlowFile Expiration to a non-zero value may lead to data los
 <p><span class="image"><img src="./images/add-parameter-during-parameter-context-creation.png" alt="Add Parameter"></span></p>
 </div>
 <div class="paragraph">
-<p>To add parameters to an existing Parameter Context, open the Parameter Context window and click the Edit button (<span class="image"><img src="./images/iconEdit.png" alt="Edit"></span>) in the row of the desired Parameter Context.</p>
+<p>To add parameters to an existing Parameter Context, open the Parameter Context window and click the <code>+</code> button to open the Add Parameter window.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/edit-parameter-context.png" alt="Edit Parameter Context"></span></p>
@@ -2421,7 +2405,7 @@ If a Parameter Context is unset from a Process Group, it does <strong>NOT</stron
 </div>
 </div>
 <div class="paragraph">
-<p>Parameters can also be created on the fly. For example, to create a parameter for the "Topic Name" property, select the "Convert to Parameter" icon (<span class="image"><img src="./images/iconConvertToParameter.png" alt="Convert to Parameter"></span>) in that property&#8217;s row. This icon will only be available if the user has appropriate permissions to modify the Parameter Context (see <a href="#accessing-parameters">Accessing Parameters</a> for more information).</p>
+<p>Parameters can also be created on the fly. For example, to create a parameter for the "Topic Name" property, select the three vertically-aligned dots, and click the "Convert to Parameter" icon (<span class="image"><img src="./images/iconConvertToParameter.png" alt="Convert to Parameter"></span>) in that property&#8217;s row. This icon will only be available if the user has appropriate permissions to modify the Parameter Context (see <a href="#accessing-parameters">Accessing Parameters</a> for more information).</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -2459,9 +2443,6 @@ If a Parameter Context is unset from a Process Group, it does <strong>NOT</stron
 <div class="content">
 <img src="./images/reference-parameter-available-parameters.png" alt="Reference Parameter Available Parameters">
 </div>
-</div>
-<div class="paragraph">
-<p>Hovering over the question mark icon (<span class="image"><img src="./images/iconInfo.png" alt="Info"></span>) displays the parameter&#8217;s description.</p>
 </div>
 </div>
 <div class="sect4">
@@ -2542,7 +2523,7 @@ If a Parameter Context is unset from a Process Group, it does <strong>NOT</stron
 <p><span class="image"><img src="./images/parameter-providers-tab.png" alt="Parameter Providers Tab"></span></p>
 </div>
 <div class="paragraph">
-<p>The Add Parameter Provider window opens. This window is similar to the Add Processor window. It provides a list of the available Parameter Providers on the right and a tag cloud, showing the most common category tags used for Parameter Providers, on the left. The DFM may click any tag in the tag cloud in order to narrow down the list of Parameter Providers to those that fit the categories desired. The DFM may also use the Filter field at the top-right of the window to search for the desired Parameter Provider or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Parameter Provider from the list, the DFM can see a description of the provider below. Select the desired parameter provider and click Add, or simply double-click the name of the provider to add it.</p>
+<p>The Add Parameter Provider window opens. This window is similar to the Add Processor window. It provides a list of the available Parameter Providers on the right. The DFM may also use the Filter field at the top-right of the window to search for the desired Parameter Provider or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Parameter Provider from the list, the DFM can see a description of the provider below. Select the desired parameter provider and click Add, or simply double-click the name of the provider to add it.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/add-parameter-provider-window.png" alt="Add Parameter Provider Window"></span></p>
@@ -2552,12 +2533,6 @@ If a Parameter Context is unset from a Process Group, it does <strong>NOT</stron
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/parameter-provider-edit-buttons.png" alt="Parameter Providers Edit Buttons"></span></p>
-</div>
-<div class="paragraph">
-<p>You can obtain information about Parameter Providers by clicking the "View Details", "Usage", and "Alerts" buttons in the left-hand column.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/parameter-provider-tasks-info-buttons.png" alt="Parameter Providers Information Buttons"></span></p>
 </div>
 <div class="paragraph">
 <p>When the DFM clicks the "Edit" button, a Configure Parameter Provider window opens. It has three tabs: Settings, Properties, and Comments. This window is similar to the Configure Processor window. The Settings tab provides a place for the DFM to give the Parameter Provider a unique name (if desired). It also lists the UUID, Type, and Bundle information for the provider and displays a list of other components (e.g. parameter contexts) that reference the parameter provider. The DFM may hover the mouse over the question mark icons to see more information about each setting.</p>
@@ -2573,9 +2548,6 @@ If a Parameter Context is unset from a Process Group, it does <strong>NOT</stron
 </div>
 <div class="paragraph">
 <p>The Comments tab is just an open-text field, where the DFM may include comments about the provider. After configuring the Parameter Provider, click "Apply" to save the configuration and close the window, or click "Cancel" to discard the changes and close the window.</p>
-</div>
-<div class="paragraph">
-<p>When you want to fetch parameters from the Parameter Provider, click the "Fetch" button (<span class="image"><img src="./images/iconFetch.png" alt="Fetch Button"></span>).</p>
 </div>
 </div>
 <div class="sect3">
@@ -2626,7 +2598,7 @@ The "access parameter contexts" policies are inherited from the "access the cont
 </table>
 </div>
 <div class="paragraph">
-<p>View and modify policies can also be set on individual parameter contexts to determine which users can view or add parameters to the context. Select "Parameter Contexts" from the Global Menu. Select the "Access Policies" button (<span class="image"><img src="./images/iconAccessPolicies.png" alt="Access Policies"></span>) in the row of the desired parameter context to manage these policies.</p>
+<p>View and modify policies can also be set on individual parameter contexts to determine which users can view or add parameters to the context. Select "Parameter Contexts" from the Global Menu. Select the "Manage Access Policies" button (<span class="image"><img src="./images/iconAccessPolicies.png" alt="Access Policies"></span>) in the row of the desired parameter context to manage these policies.</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -2738,7 +2710,7 @@ If your NiFi instance is secured, your ability to view and add Controller Servic
 <p><span class="image"><img src="./images/controller-services-tab.png" alt="Controller Services Tab"></span></p>
 </div>
 <div class="paragraph">
-<p>The Add Controller Service window opens. This window is similar to the Add Processor window. It provides a list of the available Controller Services on the right and a tag cloud, showing the most common category tags used for Controller Services, on the left. The DFM may click any tag in the tag cloud in order to narrow down the list of Controller Services to those that fit the categories desired. The DFM may also use the Filter field at the top-right of the window to search for the desired Controller Service or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Controller Service from the list, the DFM can see a description of the service below. Select the desired controller service and click Add, or simply double-click the name of the service to add it.</p>
+<p>The Add Controller Service window opens. This window is similar to the Add Processor window. It provides a list of the available Controller Services on the right. The DFM may also use the Filter field at the top-right of the window to search for the desired Controller Service or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Controller Service from the list, the DFM can see a description of the service below. Select the desired controller service and click Add, or simply double-click the name of the service to add it.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/add-controller-service-window.png" alt="Add Controller Service Window"></span></p>
@@ -2749,12 +2721,6 @@ far-right column. Other buttons in this column include "Enable", "Remove" and "A
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/controller-services-configure-buttons.png" alt="Controller Services Buttons"></span></p>
-</div>
-<div class="paragraph">
-<p>You can obtain information about Controller Services by clicking the "Usage", "Comments" and "Alerts" buttons in the left-hand column.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/controller-services-info-buttons.png" alt="Controller Services Information Buttons"></span></p>
 </div>
 <div class="paragraph">
 <p>When the DFM clicks the "Configure" button, a Configure Controller Service window opens. It has three tabs: Settings, Properties,and Comments. This window is similar to the Configure Processor window.</p>
@@ -2781,16 +2747,13 @@ far-right column. Other buttons in this column include "Enable", "Remove" and "A
 <div class="sect3">
 <h4 id="Controller_Services_for_Dataflows"><a class="anchor" href="#Controller_Services_for_Dataflows"></a>Adding Controller Services for Dataflows</h4>
 <div class="paragraph">
-<p>To add a Controller Service for a dataflow, you can either right click a Process Group and select Configure, or click Configure from the Operate Palette.</p>
+<p>To add a Controller Service for a dataflow, you can either right-click a Process Group and select Controller Settings, or click the menu in the top-right corner and select Controller Settings.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/process-group-configuration-options.png" alt="Process Group Configuration Options"></span></p>
 </div>
 <div class="paragraph">
-<p>When you click Configure from the Operate Palette with nothing selected on your canvas, you add a Controller Service for your Root Process Group. That Controller Service is then available to all nested Process Groups in your dataflow.  When you select a Process Group on the canvas and then click Configure from either the Operate Palette or the Process Group context menu, the service will be available to all Processors and Controller Services defined in that Process Group and below.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/process-group-controller-services-scope.png" alt="Process Group Controller Services Scope"></span></p>
+<p>When you click Controller Settings from the menu <span class="image"><img src="./images/iconMenu.png" alt="Menu Icon"></span>, you add a Controller Service for your Root Process Group. That Controller Service is then available to all nested Process Groups in your dataflow. When you right-click on a Process Group on the canvas and then click Controller Settings from the Process Group context menu, the service will be available to all Processors and Controller Services defined in that Process Group and below.</p>
 </div>
 <div class="paragraph">
 <p>Use the following steps to add a Controller Service:</p>
@@ -2798,24 +2761,16 @@ far-right column. Other buttons in this column include "Enable", "Remove" and "A
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Click Configure, either from the Operate Palette, or from the Process Group context menu.  This displays the process group Configuration window.  The window has two tabs: General and Controller Services. The <a href="#General_tab_ProcessGroup">General Tab</a> is for settings that pertain to general information about the process group.</p>
-<div class="imageblock">
-<div class="content">
-<img src="./images/process-group-configuration-window.png" alt="Process Group Configuration Window">
-</div>
-</div>
+<p>Right-click on the Process Group and select Controller Settings from the Process Group context menu.</p>
 </li>
 <li>
-<p>From the Process Group Configuration page, select the Controller Services tab.</p>
-</li>
-<li>
-<p>Click the <code>+</code> button to display the Add Controller Service dialog.</p>
+<p>From the Controller Services page, click the <code>+</code> button to display the Add Controller Service dialog.</p>
 </li>
 <li>
 <p>Select the Controller Service desired, and click Add.</p>
 </li>
 <li>
-<p>Perform any necessary Controller Service configuration tasks by clicking the Configure icon (<span class="image"><img src="./images/iconConfigure.png" alt="Configure"></span>) in the right-hand column.</p>
+<p>Perform any necessary Controller Service configuration tasks by right-clicking the three, vertically aligned dots at the right, and select the Edit icon (<span class="image"><img src="./images/iconConfigure.png" alt="Configure"></span>)</p>
 </li>
 </ol>
 </div>
@@ -2845,22 +2800,16 @@ far-right column. Other buttons in this column include "Enable", "Remove" and "A
 <p><span class="image"><img src="./images/reporting-tasks-tab.png" alt="Reporting Tasks Tab"></span></p>
 </div>
 <div class="paragraph">
-<p>The Add Reporting Task window opens. This window is similar to the Add Processor window. It provides a list of the available Reporting Tasks on the right and a tag cloud, showing the most common category tags used for Reporting Tasks, on the left. The DFM may click any tag in the tag cloud in order to narrow down the list of Reporting Tasks to those that fit the categories desired. The DFM may also use the Filter field at the top-right of the window to search for the desired Reporting Task or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Reporting Task from the list, the DFM can see a description of the task below. Select the desired reporting task and click Add, or simply double-click the name of the service to add it.</p>
+<p>The Add Reporting Task window opens. This window is similar to the Add Processor window. It provides a list of the available Reporting Tasks on the right. The DFM may also use the Filter field at the top-right of the window to search for the desired Reporting Task or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Reporting Task from the list, the DFM can see a description of the task below. Select the desired reporting task and click Add, or simply double-click the name of the service to add it.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/add-reporting-task-window.png" alt="Add Reporting Task Window"></span></p>
 </div>
 <div class="paragraph">
-<p>Once a Reporting Task has been added, the DFM may configure it by clicking the "Edit" button in the far-right column. Other buttons in this column include "Start", "Remove", "State" and "Access Policies".</p>
+<p>Once a Reporting Task has been added, the DFM may configure it by clicking the three, vertically aligned dots, in the far-right column, and selecting the "Edit" button . Other buttons in this column include "Remove", "View Documentation" and "Manage Access Policies".</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/reporting-tasks-edit-buttons.png" alt="Reporting Tasks Edit Buttons"></span></p>
-</div>
-<div class="paragraph">
-<p>You can obtain information about Reporting Tasks by clicking the "View Details", "Usage", "Comments" and "Alerts" buttons in the left-hand column.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/reporting-tasks-info-buttons.png" alt="Reporting Tasks Information Buttons"></span></p>
 </div>
 <div class="paragraph">
 <p>When the DFM clicks the "Edit" button, a Configure Reporting Task window opens. It has three tabs: Settings, Properties, and Comments. This window is similar to the Configure Processor window. The Settings tab provides a place for the DFM to give the Reporting Task a unique name (if desired). It also lists the UUID, Type, and Bundle information for the task and provides settings for the task&#8217;s Scheduling Strategy and Run Schedule (similar to the same settings in a processor). The DFM may hover the mouse over the question mark icons to see more information about each setting.</p>
@@ -2901,22 +2850,16 @@ The DFM adds and configures Flow Analysis Rules similar to the process for Contr
 <p><span class="image"><img src="./images/flow-analysis-rules-tab.png" alt="Flow Analysis Rules Tab"></span></p>
 </div>
 <div class="paragraph">
-<p>The Add Flow Analysis Rule window opens. This window is similar to the Add Processor window. It provides a list of the available Flow Analysis Rules on the right and a tag cloud, showing the most common category tags used for Flow Analysis Rules, on the left. The DFM may click any tag in the tag cloud in order to narrow down the list of Flow Analysis Rules to those that fit the categories desired. The DFM may also use the Filter field at the top-right of the window to search for the desired Flow Analysis Rule or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Flow Analysis Rule from the list, the DFM can see a description of the rule below. Select the desired flow analysis rule and click Add, or simply double-click the name of the service to add it.</p>
+<p>The Add Flow Analysis Rule window opens. This window is similar to the Add Processor window. It provides a list of the available Flow Analysis Rules on the right. The DFM may also use the Filter field at the top-right of the window to search for the desired Flow Analysis Rule or use the Source drop-down at the top-left to filter the list by the group who created them. Upon selecting a Flow Analysis Rule from the list, the DFM can see a description of the rule below. Select the desired flow analysis rule and click Add, or simply double-click the name of the service to add it.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/add-flow-analysis-rule-window.png" alt="Add Flow Analysis Rule Window"></span></p>
 </div>
 <div class="paragraph">
-<p>Once a Flow Analysis Rule has been added, the DFM may configure it by clicking the "Configure" button in the far-right column (when the rule is disabled). Other buttons in this column include "Enable", "Disable", "View Configuration", "Remove", "State" and "Access Policies".</p>
+<p>Once a Flow Analysis Rule has been added, the DFM may configure it by clicking the three, vertically aligned dots, in the far-right column, and selecting the "Edit" button . Other buttons in this column include "Remove", "View Documentation" and "Manage Access Policies".</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/flow-analysis-rules-configure-buttons.png" alt="Flow Analysis Rules Configure Buttons"></span></p>
-</div>
-<div class="paragraph">
-<p>You can obtain information about Flow Analysis Rules by clicking the "View Details", "Usage", and "Alerts" buttons in the left-hand column.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/flow-analysis-rules-info-buttons.png" alt="Flow Analysis Rules Information Buttons"></span></p>
 </div>
 <div class="paragraph">
 <p>When the DFM clicks the "Configure" button, a Configure Flow Analysis Rule window opens. It has three tabs: Settings, Properties, and Comments. This window is similar to the Configure Processor window. The Settings tab provides a place for the DFM to give the Flow Analysis Rule a unique name (if desired). It also lists the UUID, Type, and Bundle information for the rule and provides a setting for its type (Recommendation or Policy). The DFM may hover the mouse over the question mark icons to see more information about each setting.</p>
@@ -3156,7 +3099,7 @@ NiFi persists the nodes that are in a cluster across restarts.  This prevents th
 <div class="sect5">
 <h6 id="cluster-connection-summary"><a class="anchor" href="#cluster-connection-summary"></a>Cluster Connection Summary</h6>
 <div class="paragraph">
-<p>To see where data has been distributed among the cluster nodes, select Summary from the Global Menu.  Then select the "Connections" tab and the "View Connection Details" icon for a source:</p>
+<p>To see where data has been distributed among the cluster nodes, select Summary from the Global Menu. Then select the "Connections" tab and the "View Clustered Details" icon for a source:</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><img src="./images/summary_connections.png" alt="NiFi Summary Connections"></span></p>
@@ -3770,6 +3713,15 @@ Stateless Engine is not a safe choice if data must be persisted by NiFi. However
 it can be a great choice. Additionally, for protocols such as HTTP, NiFi offers processors that are capable of receiving data, performing some processing, and then sending an acknowledgment.
 As such, it is safe even when NiFi is responsible for accepting incoming connections. The key here is the application-level acknowledgment message that is sent from NiFi.</p>
 </div>
+<div class="paragraph">
+<p>A Process Group using the Stateless Engine can also be configured with a maximum amount of FlowFile content to keep in memory. This is controlled by two settings: a data size such as <code>4 GB</code>,
+and a heap percentage greater than <code>0</code> and no more than <code>90</code>. A value of <code>0 B</code> means zero bytes&#8201;&#8212;&#8201;it does not mean unlimited. If only one setting is configured, that setting is used. If both are
+configured, the smaller of the two limits is used, so <code>80</code> percent with a <code>4 GB</code> maximum means 80% of the heap, up to 4 GB. If neither is configured, or if the effective limit is zero,
+all content is written to the Content Repository. By default, neither setting is configured, which uses no in-memory content. The configured maximum applies to the Stateless Process Group
+as a whole, including all Concurrent Tasks. The limit counts allocated content buffer capacity, including unused space in those buffers. Object metadata and buffers allocated by processors
+are additional heap usage, so leave sufficient heap available for them. In-memory content is dropped on restart, just like other data inside a Stateless group. Content that has already spilled to the Content Repository,
+or that has left the group through an Output Port, remains in the Content Repository.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="data-ordering"><a class="anchor" href="#data-ordering"></a>Data Ordering</h4>
@@ -3795,7 +3747,8 @@ the data is would still be queued up outside of the Stateless Engine, and this w
 <p>As such, the Provenance Events are not stored into the Provenance Repository until the transaction completes for a Stateless flow. If a FlowFile is routed to a Failure Port,
 or if the invocation times out, the Provenance Events are discard. There are, however, two exceptions to this rule: <code>SEND</code> and <code>REMOTE_INVOCATION</code> events. Even if the transaction is
 rolled back, the fact that data was sent, or that some remote invocation occurred cannot be rolled back. Therefore, the Provenance Repository is still updated to note the fact that
-these events occurred.</p>
+these events occurred. When FlowFile content is buffered in memory, those Provenance events still refer to that in-memory content, so the content cannot be downloaded or replayed from
+the events after the transaction completes.</p>
 </div>
 </div>
 <div class="sect3">
@@ -3878,7 +3831,7 @@ is different each time.</p>
 <h4 id="use-caution-when-merging"><a class="anchor" href="#use-caution-when-merging"></a>Use Caution When Merging</h4>
 <div class="paragraph">
 <p>Because each concurrent task runs a separate copy of the Stateless flow, it is important to keep in mind that the minimum number of incoming FlowFiles needed for a merge (via MergeContent
-or MergeRecord, for example) may increase by a multiple of the number of concurrent tasks. As such, it may take a significant amount of time for that that much data to queue up.
+or MergeRecord, for example) may increase by a multiple of the number of concurrent tasks. As such, it may take a significant amount of time for that much data to queue up.
 Additionally, the Stateless flow has a timeout to limit how long it can run. Because of this, it is important to use caution when configuring limits for these types of Processors.</p>
 </div>
 <div class="paragraph">
@@ -4085,7 +4038,7 @@ more information about the problem.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>The left-hand side lists all of the Input Ports that the remote instance of NiFi allows data to be sent to. The right-hand side lists all of the Output Ports from which this instance is able to pull data. If the remote instance is using secure communications (the URL of the NiFi instance begins with <code>https://</code>, rather than <code>http://</code>), any ports that the remote instance has not made available to this instance will not be shown.</p>
+<p>The left-hand side lists all of the Input and Output Ports that the remote instance of NiFi allows data to be sent to (Input) and from which to be pulled (Output). If the remote instance is using secure communications (the URL of the NiFi instance begins with <code>https://</code>, rather than <code>http://</code>), any ports that the remote instance has not made available to this instance will not be shown.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -4679,8 +4632,7 @@ on the Remote Process Group and choosing the "Refresh remote" menu item.</p>
 <h3 id="Queue_Interaction"><a class="anchor" href="#Queue_Interaction"></a>Queue Interaction</h3>
 <div class="paragraph">
 <p>The FlowFiles enqueued in a Connection can be viewed when necessary. The Queue listing is opened via <code>List queue</code> in
-a Connection&#8217;s context menu. The listing will return the top 100 FlowFiles in the active queue according to the
-configured priority. The listing can be performed even if the source and destination are actively running.</p>
+a Connection&#8217;s context menu. The listing will return the top 100 FlowFiles in the active queue according to the configured priority. The listing can be performed even if the source and destination are actively running. The priority will be indicated by the values in the "Position" column. When a NiFi is in a clustered implementation, there will be duplicate values seen since files are on separate nodes. The "Position" value is also utilized when configuring "Selected prioritizers" for the queue.</p>
 </div>
 <div class="paragraph">
 <p>Additionally, details for a FlowFile in the listing can be viewed by clicking the "Details" button (<span class="image"><img src="./images/iconDetails.png" alt="Details"></span>) in the left most column. From here, the FlowFile details and attributes are available as well as buttons for
@@ -5220,7 +5172,7 @@ As described in the <a href="#managing_local_changes">Managing Local Changes</a>
 </div>
 </div>
 <div class="paragraph">
-<p>In the example shown, the versioned flow is upgraded from an older to the newer latest version.  However, a versioned flow can also be rollbacked to an older version.</p>
+<p>In the example shown, the versioned flow is upgraded from an older to the newer latest version.  However, a versioned flow can also be rolled back to an older version.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -5325,172 +5277,6 @@ For "Change version" to be an available selection, local changes to the process 
 <p>An existing Parameter Context is assigned (by name) to the Process Group and the values of the Parameter Contexts are merged</p>
 </li>
 </ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="Restricted_Components_in_Versioned_Flows"><a class="anchor" href="#Restricted_Components_in_Versioned_Flows"></a>Restricted Components in Versioned Flows</h3>
-<div class="paragraph">
-<p>To import a versioned flow or revert local changes in a versioned flow, a user must have access to all the components in the versioned flow. As such, it is recommended that restricted components are created at the root process group level if they are to be utilized in versioned flows. Let&#8217;s walk through some examples to illustrate the benefits of this configuration. Assume the following:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>There are two users, "sys_admin" and "test_user" who have access to both view and modify the root process group.</p>
-</li>
-<li>
-<p>"sys_admin" has access to all restricted components.</p>
-<div class="imageblock">
-<div class="content">
-<img src="./images/sys_admin-restricted-component-access-policy.png" alt="Sys_admin Restricted Component Access Policy">
-</div>
-</div>
-</li>
-<li>
-<p>"test_user" has access to restricted components requiring 'read filesystem' and 'write filesystem'.</p>
-<div class="imageblock">
-<div class="content">
-<img src="./images/test_user-restricted-component-read-filesystem.png" alt="Test_user Restricted Component Read Filesystem">
-</div>
-</div>
-<div class="imageblock">
-<div class="content">
-<img src="./images/test_user-restricted-component-write-filesystem.png" alt="Test_user Restricted Component Write Filesystem">
-</div>
-</div>
-</li>
-</ul>
-</div>
-<div class="sect3">
-<h4 id="restricted-controller-service-created-in-root-process-group"><a class="anchor" href="#restricted-controller-service-created-in-root-process-group"></a>Restricted Controller Service Created in Root Process Group</h4>
-<div class="paragraph">
-<p>In this first example, sys_admin creates a KeytabCredentialsService controller service at the root process group level.</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/keytabCredentialsService-rpg.png" alt="KeytabCredentialsService Controller Service RPG Level"></span></p>
-</div>
-<div class="paragraph">
-<p>KeytabCredentialService controller service is a restricted component that requires 'access keytab' permissions:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/keytabcredentialsservice-permissions.png" alt="KeytabCredentialService Required Permissions"></span></p>
-</div>
-<div class="paragraph">
-<p>Sys_admin creates a process group ABC containing a flow with GetFile and PutHDFS processors:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/abc-restricted-component-flow.png" alt="Restricted Component Flow"></span></p>
-</div>
-<div class="paragraph">
-<p>GetFile processor is a restricted component that requires 'write filesystem' and 'read filesystem' permissions:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/getfile-permissions.png" alt="GetFile Required Permissions"></span></p>
-</div>
-<div class="paragraph">
-<p>PutHDFS is a restricted component that requires 'write filesystem' permissions:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/puthdfs-permissions.png" alt="PutHDFS Required Permissions"></span></p>
-</div>
-<div class="paragraph">
-<p>The PutHDFS processor is configured to use the root process group level KeytabCredentialsService controller service:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/puthdfs-properties.png" alt="PutHDFS Properties"></span></p>
-</div>
-<div class="paragraph">
-<p>Sys_admin saves the process group as a versioned flow:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/abc-versioned-flow.png" alt="ABC Versioned Flow"></span></p>
-</div>
-<div class="paragraph">
-<p>Test_user changes the flow by removing the KeytabCredentialsService controller service:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/puthdfs-no-kerberosCS.png" alt="PutHDFS No Kerberos CS"></span></p>
-</div>
-<div class="paragraph">
-<p>If test_user chooses to revert this change:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/test_user-revert-local-changes.png" alt="&quot;Test_user Revert Local Changes"></span></p>
-</div>
-<div class="paragraph">
-<p>the revert is successful:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/revert-success.png" alt="Revert Local Changes Successful"></span></p>
-</div>
-<div class="paragraph">
-<p>Additionally, if test_user chooses to import the ABC versioned flow:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/test_user-import-abc-flow.png" alt="Test_user Import Flow"></span></p>
-</div>
-<div class="paragraph">
-<p>The import is successful:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/test_user-import-success.png" alt="Test_user Import Successful"></span></p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="restricted-controller-service-created-in-process-group"><a class="anchor" href="#restricted-controller-service-created-in-process-group"></a>Restricted Controller Service Created in Process Group</h4>
-<div class="paragraph">
-<p>Now, consider a second scenario where the controller service is created on the process group level.</p>
-</div>
-<div class="paragraph">
-<p>Sys_admin creates a process group XYZ:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/xyz-process-group.png" alt="XYZ Process Group"></span></p>
-</div>
-<div class="paragraph">
-<p>Sys_admin creates a KeytabCredentialsService controller service at the process group level:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/keytabCredentialsService-pg.png" alt="KeytabCredentialsService Controller Service PG Level"></span></p>
-</div>
-<div class="paragraph">
-<p>The same GetFile and PutHDFS flow is created in the process group:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/xyz-flow.png" alt="XYZ Versioned Flow"></span></p>
-</div>
-<div class="paragraph">
-<p>However, PutHDFS now references the process group level controller service:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/puthdfs-properties_2.png" alt="PutHDFS Properties"></span></p>
-</div>
-<div class="paragraph">
-<p>Sys_admin saves the process group as a versioned flow.</p>
-</div>
-<div class="paragraph">
-<p>Test_user changes the flow by removing the KeytabCredentialsService controller service. However, with this configuration, if test_user attempts to revert this change:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/test_user-revert-local-changes-2.png" alt="Test_user Revert Local Changes"></span></p>
-</div>
-<div class="paragraph">
-<p>the revert is unsuccessful because test_user does not have the 'access keytab' permissions required by the KeytabCredentialService controller service:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/revert-failure.png" alt="Revert Local Changes Fails"></span></p>
-</div>
-<div class="paragraph">
-<p>Similarly, if test_user tries to import the XYZ versioned flow:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/test_user-import-xyz-flow.png" alt="Test_user Import Flow"></span></p>
-</div>
-<div class="paragraph">
-<p>The import fails:</p>
-</div>
-<div class="paragraph">
-<p><span class="image"><img src="./images/import-xyz-flow-fails.png" alt="XYZ Import Fails"></span></p>
-</div>
 </div>
 </div>
 </div>
@@ -5857,7 +5643,7 @@ dataflow that will fix the problem.</p>
 <p>Select Node Status History to view instance-specific metrics from the last 24 hours or longer if the status repository implementation
 supports it. If the instance runs for less than the maximum configured time, then metrics will be available for the period of time
 since it has been started. The status history can help the DFM in troubleshooting performance issues and provides a general
-view on the health of the node. The status history includes information about the memory and disk usage, CPU utilzation and garbage collection.</p>
+view on the health of the node. The status history includes information about the memory and disk usage, CPU utilization and garbage collection.</p>
 </div>
 <div class="paragraph">
 <p>Two other tools in the Global Menu are Controller Settings and Users. The Controller Settings page provides the ability to set the maximum number of threads that are available

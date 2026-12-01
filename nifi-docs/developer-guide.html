@@ -586,6 +586,15 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#standard-build-instructions">Standard Build Instructions</a></li>
 </ul>
 </li>
+<li><a href="#connector_flow_evolution">Connector Flow Evolution</a>
+<ul class="sectlevel2">
+<li><a href="#when-the-flow-is-saved">When the flow is saved</a></li>
+<li><a href="#how-evolution-runs">How evolution runs</a></li>
+<li><a href="#draining-in-prepareforflowevolution">Draining in prepareForFlowEvolution</a></li>
+<li><a href="#connector_applying_upgraded_flow">Applying the upgraded flow</a></li>
+<li><a href="#what-operators-see">What operators see</a></li>
+</ul>
+</li>
 <li><a href="#supporting-migration-from-a-versioned-process-group">Supporting migration from a Versioned Process Group</a>
 <ul class="sectlevel2">
 <li><a href="#migration-contract">Migration contract</a></li>
@@ -1114,7 +1123,7 @@ or <code>identifiesControllerService</code> method.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlight"><code>PropertyDescriptor USE_FILE = new PropertyDescriptor.Buildler()
+<pre class="highlight"><code>PropertyDescriptor USE_FILE = new PropertyDescriptor.Builder()
     .name("Use File")
     .displayName("Use File")
     .required(true)
@@ -1481,8 +1490,10 @@ that the instance is clustered and write the code accordingly.</p>
 <div class="sect3">
 <h4 id="storing-and-retrieving-state"><a class="anchor" href="#storing-and-retrieving-state"></a>Storing and Retrieving State</h4>
 <div class="paragraph">
-<p>State is stored using the StateManager&#8217;s <code>getState</code>, <code>setState</code>, <code>replace</code>, and <code>clear</code> methods. All of these methods
-require that a Scope be provided. It should be noted that the state that is stored with the Local scope is entirely different
+<p>State is stored using the StateManager&#8217;s <code>getState</code>, <code>setState</code>, <code>patchState</code>, <code>replace</code>, and <code>clear</code> methods. All of these methods
+require that a Scope be provided. The <code>patchState</code> method changes only the keys that it is given: a key with a value is created or
+overwritten, a key with a <code>null</code> value is removed, and all other keys are left as they are. The local state provider writes only
+the changed keys to disk, which makes <code>patchState</code> much cheaper than <code>setState</code> when a component holds many keys but changes few. It should be noted that the state that is stored with the Local scope is entirely different
 than state stored with a Cluster scope. If a Processor stores a value with the key of <em>My Key</em> using the <code>Scope.CLUSTER</code> scope,
 and then attempts to retrieve the value using the <code>Scope.LOCAL</code> scope, the value retrieved will be <code>null</code> (unless a value was
 also stored with the same key using the <code>Scope.CLUSTER</code> scope). Each Processor&#8217;s state is stored in isolation from other
@@ -3866,6 +3877,11 @@ component identifier for tracing. Warning messages should also reference recomme
 <td class="tableblock halign-left valign-top"><p class="tableblock">Runs various quality checks that are required to be accepted before a contribution can be accepted into the core NiFi code base.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Couchbase Bundle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">include-couchbase</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adds support for <a href="https://www.couchbase.com">Couchbase</a> with processors for getting and putting documents, along with connection, lookup, and map cache controller services.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Graph Database Bundle</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">include-graph</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Adds support for various common graph database scenarios. Support is currently for <a href="https://neo4j.com/developer/cypher">Cypher</a> and <a href="https://tinkerpop.apache.org/gremlin.html">Gremlin</a>-compatible databases such as Neo4J and JanusGraph. Includes controller services that provide driver functionality and a suite of processors for ingestion and querying.</p></td>
@@ -3902,6 +3918,100 @@ component identifier for tracing. Warning messages should also reference recomme
 </div>
 <div class="paragraph">
 <p><code>mvn clean install -Pcontrib-check</code></p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="connector_flow_evolution"><a class="anchor" href="#connector_flow_evolution"></a>Connector Flow Evolution</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Connector&#8217;s managed flow is the set of processors, controller services, and connections that the Connector builds from its bundle. Whenever NiFi saves the flow, it records the bundle version that built the managed flow. That recorded version is kept separately from the bundle version the Connector is currently loaded from.</p>
+</div>
+<div class="paragraph">
+<p>If the loaded bundle version differs from the recorded one, the managed flow must be evolved to match the new version before the Connector runs. This is called flow evolution. It is pending while the two versions differ, and it runs on the next START of the Connector.</p>
+</div>
+<div class="sect2">
+<h3 id="when-the-flow-is-saved"><a class="anchor" href="#when-the-flow-is-saved"></a>When the flow is saved</h3>
+<div class="paragraph">
+<p>There is no explicit save action. NiFi writes the flow to its flow file, <code>flow.json.gz</code> by default, as each change completes. Changes made close together are written as one update, after the delay set by <code>nifi.flowservice.writedelay.interval</code>, which defaults to <code>500 ms</code>.</p>
+</div>
+<div class="paragraph">
+<p>Any user action that modifies the flow saves it. Changing a Connector&#8217;s version records the new Connector bundle, but the managed flow keeps the bundle it was built from until flow evolution saves.</p>
+</div>
+<div class="paragraph">
+<p>NiFi also saves the flow without a user action in these cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>During flow evolution, once, after the upgraded flow is applied. The Connector is recorded as running, because only a START runs an evolution. A failed evolution is not saved.</p>
+</li>
+<li>
+<p>When a node reconnects to a cluster and writes the flow it inherited from the cluster.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="how-evolution-runs"><a class="anchor" href="#how-evolution-runs"></a>How evolution runs</h3>
+<div class="paragraph">
+<p>On the next START, the framework calls <code>prepareForFlowEvolution(FlowEvolutionContext)</code> on the Connector. The context describes the outgoing flow and the upgraded bundle. The Connector returns a <code>CompletableFuture</code> that completes when the outgoing flow is ready. The framework waits for that future, stops the processors in the outgoing flow, and then applies the upgraded flow as described in <a href="#connector_applying_upgraded_flow">Applying the upgraded flow</a>.</p>
+</div>
+<div class="paragraph">
+<p>When NiFi restarts with an evolution pending, it restores the outgoing flow with its components stopped, whatever state they were saved in. The Connector&#8217;s recorded state decides whether the evolution starts, and the hook starts what it needs to drain. A Connector recorded in Troubleshooting mode keeps the saved component states.</p>
+</div>
+<div class="paragraph">
+<p>The framework does not call <code>prepareForFlowEvolution</code> when a Connector leaves the Troubleshooting state. In that case the managed flow must already be empty.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="draining-in-prepareforflowevolution"><a class="anchor" href="#draining-in-prepareforflowevolution"></a>Draining in prepareForFlowEvolution</h3>
+<div class="paragraph">
+<p>The default implementation of <code>prepareForFlowEvolution</code> does nothing and returns a completed future. The framework does not drain FlowFiles for the Connector, so a Connector that removes connections must empty them in its own hook.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>If any connection that the upgraded flow removes still holds FlowFiles, the Connector must drain. The hook must finish with every such connection empty, or the upgrade fails.</p>
+</li>
+<li>
+<p>The Connector does not need to drain when every connection that the upgraded flow removes is already empty. A connection that the upgraded flow keeps, with the same identifier, is updated in place and keeps its queue, so it never requires a drain.</p>
+</li>
+<li>
+<p>The framework stops the outgoing processors only after the hook&#8217;s future completes. The hook can start them so that queues empty, and the processors are stopped afterward.</p>
+</li>
+<li>
+<p>The framework can cancel the future, for example when the Connector is stopped or its drain is cancelled. Stop any work promptly when the future is cancelled. The framework does not wait for code that ignores cancellation.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="connector_applying_upgraded_flow"><a class="anchor" href="#connector_applying_upgraded_flow"></a>Applying the upgraded flow</h3>
+<div class="paragraph">
+<p>Once every node that still has the outgoing flow has drained it, the framework checks again that no connection the upgraded flow removes holds FlowFiles. If one does, the evolution fails and the outgoing flow is kept. Otherwise the framework runs the same <code>prepareForUpdate</code> and <code>applyUpdate</code> process as a configuration update, saves the resulting flow, and starts the Connector.</p>
+</div>
+<div class="paragraph">
+<p>Each node prepares on its own. Every node has already finished the hook, so the framework does not wait for the other nodes to reach <code>UPDATING</code>.</p>
+</div>
+<div class="paragraph">
+<p><code>prepareForUpdate</code> and <code>applyUpdate</code> must be safe to run again. If either fails, the Connector is left <code>UPDATE_FAILED</code>, and the next START calls both again without running the hook. <code>applyUpdate</code> therefore has to work on a flow that it has already partly updated.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="what-operators-see"><a class="anchor" href="#what-operators-see"></a>What operators see</h3>
+<div class="paragraph">
+<p>In a cluster, each node drains its own Connector. No node applies the upgraded flow until every node that still has the outgoing flow has drained it, so the Connector reports <code>DRAINING</code> while the nodes wait for one another. A node that has already applied the upgraded flow has nothing to drain and does not hold back the others. A node that disconnects after applying the upgraded flow does not block the others either: the connected nodes start. The drain has no time limit. While it runs, NiFi logs a warning every 10 minutes with the number of FlowFiles still queued in the Connector. Stopping the Connector or cancelling the drain abandons the attempt.</p>
+</div>
+<div class="paragraph">
+<p>If evolution fails before the upgraded flow is applied, including while a node waits for the others to drain, the Connector remains stopped and still pending, and the next START runs the hook again. Stopping the Connector while it drains cancels the attempt. The START that begins an evolution is saved, so a restart while the Connector drains resumes the upgrade. The failure is not saved, because shutting down also interrupts the drain and must not prevent the upgrade from resuming. After a restart the Connector comes back in the state that was last saved.</p>
+</div>
+<div class="paragraph">
+<p>A failure while applying the upgraded flow leaves the Connector <code>UPDATE_FAILED</code>. The failure is not saved, so the Connector must be corrected and started again. On a node where <code>prepareForUpdate</code> or <code>applyUpdate</code> failed, the Connector is still pending and the next START retries both without the hook. On a node where the upgraded flow was applied, the Connector is no longer pending and the next START runs the new flow.</p>
+</div>
+<div class="paragraph">
+<p>If the upgraded Connector fails to start, the upgraded flow has already been saved, and the Connector is handled like any other Connector that fails to start.</p>
 </div>
 </div>
 </div>
