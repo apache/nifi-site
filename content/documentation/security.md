@@ -105,6 +105,28 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-97734"
+title="Authorization Bypass for Parameter Context Update and Validation Requests"
+published="2026-12-01"
+severity="Low"
+products="Apache NiFi"
+affectedVersions="1.10.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16368"
+pullRequest="11695"
+reporter="Mike Read from JP Morgan" >}}
+
+Apache NiFi 1.10.0 through 2.12.0 provide Parameter Context update and validation REST API methods that accept a Parameter Context Identifier in both the request path and request body. The framework
+authorized requests using the Identifier from the request path while some processing used the Identifier from the request body. As a result, an authenticated user with read and write access to one
+Parameter Context could submit a crafted update targeting another Parameter Context for which the user did not have write access. Existing authorization checks on affected components limited direct
+modifications to Parameter Context metadata and unreferenced Parameters. The validation request method could also process a different readable Parameter Context than the one authorized in the request
+path. Apache NiFi installations that do not implement different levels of authorization across Parameter Contexts are not subject to this vulnerability because the framework enforces write permissions
+as the security boundary. Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which requires Parameter Context Identifiers in request bodies to match the Identifier in the request path
+before processing update and validation requests.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-97733"
 title="Missing Authorization for Controller Service Referencing Component Updates"
 published="2026-12-01"
