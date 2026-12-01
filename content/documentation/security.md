@@ -105,6 +105,25 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-107163"
+title="Incorrect Handling of Proxied Entity Identity during Cluster Request Replication"
+published="2026-12-01"
+severity="High"
+products="Apache NiFi"
+affectedVersions="2.0.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16417"
+pullRequest="11765"
+reporter="ZeroVuln Labs and wirsbf" >}}
+
+Apache NiFi 2.0.0 through 2.12.0 replicate authenticated user requests between cluster nodes and identify the user through the X-ProxiedEntitiesChain header. The framework builds that header from the
+authenticated user, but it does not remove a differently cased copy supplied by the client. Later header normalization can allow the client-supplied value to replace the authenticated user's identity.
+An authenticated user can therefore cause replicated requests to run as another identity. Apache NiFi installations that are not configured as a cluster are not subject to this vulnerability.
+Upgrading to Apache NiFi 2.13.0 is the recommended mitigation, which removes case-variant proxied-entity headers before setting the framework-generated value.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-97734"
 title="Authorization Bypass for Parameter Context Update and Validation Requests"
 published="2026-12-01"
