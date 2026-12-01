@@ -105,6 +105,25 @@ Severity ratings represent the determination of project members based on an eval
 The following announcements include published vulnerabilities that apply directly to Apache NiFi components.
 
 {{< vulnerability
+id="CVE-2026-116607"
+title="Improper Control of Dynamically-Managed Code in Jolt Transform Preview"
+published="2026-12-01"
+severity="Medium"
+products="Apache NiFi"
+affectedVersions="1.0.0 to 2.12.0"
+fixedVersion="2.13.0"
+jira="NIFI-16565"
+pullRequest="11904"
+reporter="Sahar Avitan of FAZE Security" >}}
+
+Apache NiFi 1.0.0 through 2.12.0 include the JoltTransformJSON Processor, which provides an advanced configuration user interface with a service for previewing Jolt specifications. The preview service
+did not restrict chained operations to standard Jolt transforms, and did not check the type of named classes before construction. This lack of restriction allowed an authenticated user to select Java
+classes for instantiation within the application process. Apache NiFi installations that do not include the nifi-jolt-nar are not subject to this vulnerability. Upgrading to Apache NiFi 2.13.0 is the
+recommended mitigation, restricting preview operations to standard Jolt transforms and checking the class type before construction.
+
+{{</ vulnerability >}}
+
+{{< vulnerability
 id="CVE-2026-111725"
 title="Information Disclosure of Process Environment through Jolt Transform JSON Advanced UI"
 published="2026-12-01"
